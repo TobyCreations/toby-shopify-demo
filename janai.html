@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JANAI — Danza Cristiana & Reflexiones</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --beige:       #f5efe6;
+  --beige-dark:  #ede4d6;
+  --beige-deep:  #d6c9b5;
+  --beige-card:  #faf6f0;
+  --silver:      #c8cdd6;
+  --silver-light:#e2e5ec;
+  --silver-shine:#dde0e8;
+  --gold:        #b8a882;
+  --gold-light:  #d4c49e;
+  --charcoal:    #2c2c2e;
+  --brown:       #5a4a3a;
+  --brown-mid:   #7a6a5a;
+  --text:        #3a3230;
+  --text-muted:  #8a7e74;
+  --white:       #ffffff;
+}
+
+*  { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Jost', sans-serif;
+  background: var(--beige);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp   { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
+@keyframes shimmer  { 0%,100% { opacity:.5; } 50% { opacity:1; } }
+@keyframes spin     { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+@keyframes float    { 0%,100% { transform:translateY(0) rotate(-3deg); } 50% { transform:translateY(-12px) rotate(3deg); } }
+@keyframes ripple   { from { transform:scale(1); opacity:.4; } to { transform:scale(2.5); opacity:0; } }
+
+/* ─── TOP BAND ─── */
+.top-band {
+  background: var(--charcoal);
+  color: var(--silver-light);
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 9px 24px;
+}
+
+.top-band strong { color: var(--gold-light); }
+
+/* ─── HEADER ─── */
+header {
+  background: var(--beige-card);
+  border-bottom: 1px solid var(--beige-deep);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  backdrop-filter: blur(12px);
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.logo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-decoration: none;
+}
+
+.logo-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--brown);
+  line-height: 1;
+}
+
+.logo-name span {
+  background: linear-gradient(135deg, var(--gold), var(--silver), var(--gold-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.logo-sub {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+nav a {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brown-mid);
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 2px;
+  transition: all .2s;
+  position: relative;
+}
+
+nav a::after {
+  content: '';
+  position: absolute;
+  bottom: 4px; left: 14px; right: 14px;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transition: transform .3s;
+}
+
+nav a:hover { color: var(--brown); }
+nav a:hover::after { transform: scaleX(1); }
+
+.nav-cta {
+  background: var(--charcoal) !important;
+  color: var(--gold-light) !important;
+  padding: 9px 20px !important;
+  border-radius: 2px;
+  letter-spacing: 0.12em !important;
+}
+
+.nav-cta::after { display: none !important; }
+.nav-cta:hover { opacity: .85 !important; }
+
+/* ─── HERO ─── */
+.hero {
+  position: relative;
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--beige-card) 0%, var(--beige) 60%, var(--beige-dark) 100%);
+}
+
+/* Decorative geometric bg */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-circle-1 {
+  position: absolute;
+  width: 650px; height: 650px;
+  border-radius: 50%;
+  border: 1px solid rgba(200,205,214,.25);
+  top: -180px; right: -120px;
+}
+
+.hero-circle-2 {
+  position: absolute;
+  width: 420px; height: 420px;
+  border-radius: 50%;
+  border: 1px solid rgba(184,168,130,.2);
+  top: -60px; right: 60px;
+}
+
+.hero-circle-3 {
+  position: absolute;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212,196,158,.18) 0%, transparent 70%);
+  bottom: 120px; left: 80px;
+}
+
+.hero-line {
+  position: absolute;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+  opacity: .35;
+}
+
+.hero-line-1 { height: 60%; top: 20%; left: 15%; }
+.hero-line-2 { height: 40%; top: 30%; left: 18%; }
+
+/* silhouette / art graphic */
+.hero-art {
+  position: absolute;
+  right: 6%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 380px;
+  height: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: float 6s ease-in-out infinite;
+}
+
+.hero-art-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-art-circle {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.hac-1 {
+  width: 340px; height: 340px;
+  background: radial-gradient(ellipse at 40% 40%, rgba(212,196,158,.22) 0%, rgba(200,205,214,.12) 60%, transparent 80%);
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  border: 1px solid rgba(200,205,214,.3);
+}
+
+.hac-2 {
+  width: 200px; height: 200px;
+  background: radial-gradient(ellipse, rgba(184,168,130,.18) 0%, transparent 70%);
+  top: 20%; left: 25%;
+  border: 1px solid rgba(184,168,130,.2);
+}
+
+.hero-emoji-art {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  font-size: 9rem;
+  filter: drop-shadow(0 8px 32px rgba(184,168,130,.3));
+  opacity: .85;
+}
+
+.hero-sparkle {
+  position: absolute;
+  font-size: 1.4rem;
+  animation: shimmer 2.5s ease-in-out infinite;
+}
+
+.hs-1 { top: 10%; right: 20%; animation-delay: 0s; }
+.hs-2 { top: 70%; right: 5%;  animation-delay: .8s; }
+.hs-3 { bottom: 10%; left: 30%; animation-delay: 1.4s; }
+.hs-4 { top: 30%; left: 5%;   animation-delay: .4s; }
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 40px;
+  width: 100%;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--charcoal);
+  color: var(--gold-light);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  padding: 8px 18px;
+  border-radius: 2px;
+  margin-bottom: 28px;
+  animation: fadeUp .9s ease both;
+}
+
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3.4rem, 6vw, 6.5rem);
+  font-weight: 300;
+  line-height: 1.05;
+  color: var(--brown);
+  margin-bottom: 12px;
+  max-width: 600px;
+  animation: fadeUp .9s ease .1s both;
+}
+
+.hero-title em {
+  font-style: italic;
+  font-weight: 600;
+  background: linear-gradient(120deg, var(--gold), var(--silver), var(--gold-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-verse {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.25rem;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--brown-mid);
+  margin-bottom: 10px;
+  max-width: 480px;
+  line-height: 1.6;
+  animation: fadeUp .9s ease .2s both;
+}
+
+.hero-ref {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 500;
+  margin-bottom: 40px;
+  animation: fadeUp .9s ease .25s both;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  animation: fadeUp .9s ease .3s both;
+}
+
+.btn-primary {
+  background: var(--charcoal);
+  color: var(--gold-light);
+  padding: 15px 32px;
+  border: none; border-radius: 2px;
+  font-family: 'Jost', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: all .25s;
+  box-shadow: 0 4px 20px rgba(44,44,46,.2);
+}
+
+.btn-primary:hover {
+  background: var(--brown);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(44,44,46,.3);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--brown);
+  padding: 15px 32px;
+  border: 1.5px solid var(--beige-deep);
+  border-radius: 2px;
+  font-family: 'Jost', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: all .25s;
+}
+
+.btn-outline:hover {
+  border-color: var(--gold);
+  background: rgba(184,168,130,.07);
+  transform: translateY(-2px);
+}
+
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  margin-top: 56px;
+  padding-top: 36px;
+  border-top: 1px solid var(--beige-deep);
+  animation: fadeUp .9s ease .4s both;
+}
+
+.stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--brown);
+  display: block;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 10.5px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ─── SECTION SHARED ─── */
+.section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 90px 40px;
+}
+
+.section-label {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: 400;
+  color: var(--brown);
+  line-height: 1.15;
+  margin-bottom: 14px;
+}
+
+.section-title em {
+  font-style: italic;
+  font-weight: 600;
+}
+
+.section-sub {
+  font-size: .92rem;
+  color: var(--text-muted);
+  font-weight: 300;
+  line-height: 1.75;
+  max-width: 500px;
+}
+
+/* ─── DIVIDER ─── */
+.divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--beige-deep), var(--silver-light), var(--beige-deep), transparent);
+  margin: 0;
+}
+
+.divider-ornament {
+  text-align: center;
+  position: relative;
+  margin: 0;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.divider-ornament::before, .divider-ornament::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--beige-deep));
+}
+
+.divider-ornament::after {
+  background: linear-gradient(270deg, transparent, var(--beige-deep));
+}
+
+.divider-ornament span {
+  font-size: 1rem;
+  color: var(--gold);
+  padding: 0 16px;
+  opacity: .7;
+}
+
+/* ─── MOVIMIENTO DE FE — pillar cards ─── */
+.pillars-bg {
+  background: var(--charcoal);
+  position: relative;
+  overflow: hidden;
+}
+
+.pillars-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 80% at 20% 50%, rgba(184,168,130,.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 80% 40%, rgba(200,205,214,.06) 0%, transparent 60%);
+}
+
+.pillars-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 90px 40px;
+  position: relative;
+  z-index: 2;
+}
+
+.pillars-header { margin-bottom: 52px; }
+.pillars-header .section-label { color: rgba(212,196,158,.7); }
+.pillars-header .section-title { color: var(--silver-light); }
+.pillars-header .section-sub   { color: rgba(255,255,255,.45); }
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.pillar-card {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(200,205,214,.12);
+  border-radius: 4px;
+  padding: 32px 24px;
+  cursor: pointer;
+  transition: all .3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.pillar-card::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--silver));
+  transform: scaleX(0);
+  transition: transform .3s;
+}
+
+.pillar-card:hover {
+  background: rgba(255,255,255,.07);
+  border-color: rgba(184,168,130,.25);
+  transform: translateY(-4px);
+}
+
+.pillar-card:hover::before { transform: scaleX(1); }
+
+.pillar-emoji { font-size: 2.4rem; margin-bottom: 16px; display: block; }
+
+.pillar-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--silver-light);
+  margin-bottom: 8px;
+}
+
+.pillar-desc {
+  font-size: .8rem;
+  color: rgba(255,255,255,.45);
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+/* ─── BLOG POSTS ─── */
+.posts-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 24px;
+  margin-top: 48px;
+}
+
+.post-card {
+  background: var(--beige-card);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--beige-dark);
+  cursor: pointer;
+  transition: all .3s;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.post-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(90,74,58,.1);
+  border-color: var(--gold);
+}
+
+.post-img {
+  position: relative;
+  overflow: hidden;
+}
+
+.post-img-inner {
+  aspect-ratio: 16/9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  transition: transform .4s;
+}
+
+.post-card:hover .post-img-inner { transform: scale(1.04); }
+
+.post-card-featured .post-img-inner { aspect-ratio: 4/3; font-size: 6rem; }
+
+.post-cat {
+  position: absolute;
+  top: 14px; left: 14px;
+  background: var(--charcoal);
+  color: var(--gold-light);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 2px;
+}
+
+.post-body { padding: 22px 22px 24px; }
+
+.post-date {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.post-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--brown);
+  line-height: 1.3;
+  margin-bottom: 10px;
+}
+
+.post-card-featured .post-title { font-size: 1.7rem; }
+
+.post-excerpt {
+  font-size: .83rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+  font-weight: 300;
+  margin-bottom: 16px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.post-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid var(--beige-dark);
+}
+
+.post-author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.post-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--beige-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .9rem;
+}
+
+.post-author-name { font-size: 11.5px; font-weight: 600; color: var(--brown-mid); }
+
+.read-more {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ─── VERSE / QUOTE BAND ─── */
+.verse-band {
+  background: linear-gradient(135deg, var(--charcoal) 0%, #3a2e28 50%, var(--charcoal) 100%);
+  position: relative;
+  overflow: hidden;
+  padding: 80px 40px;
+  text-align: center;
+}
+
+.verse-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -45deg, transparent, transparent 40px,
+    rgba(184,168,130,.03) 40px, rgba(184,168,130,.03) 41px
+  );
+}
+
+.verse-band-inner { position: relative; z-index: 2; max-width: 760px; margin: 0 auto; }
+
+.verse-icon { font-size: 2.5rem; margin-bottom: 20px; opacity: .7; display: block; }
+
+.verse-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.7rem, 3vw, 2.6rem);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--silver-light);
+  line-height: 1.4;
+  margin-bottom: 18px;
+}
+
+.verse-text strong {
+  font-style: normal;
+  font-weight: 600;
+  background: linear-gradient(120deg, var(--gold), var(--gold-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.verse-ref-label {
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(212,196,158,.6);
+}
+
+/* ─── TUTORIALES / RECURSOS ─── */
+.recursos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 48px;
+}
+
+.recurso-card {
+  background: var(--beige-card);
+  border: 1px solid var(--beige-dark);
+  border-radius: 4px;
+  padding: 28px 26px;
+  cursor: pointer;
+  transition: all .3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.recurso-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: linear-gradient(to bottom, var(--gold), var(--silver));
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform .3s;
+}
+
+.recurso-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 32px rgba(90,74,58,.1);
+  border-color: var(--gold);
+}
+
+.recurso-card:hover::after { transform: scaleY(1); }
+
+.recurso-icon {
+  font-size: 2.2rem;
+  margin-bottom: 14px;
+  display: block;
+}
+
+.recurso-tag {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.recurso-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--brown);
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+.recurso-desc {
+  font-size: .8rem;
+  color: var(--text-muted);
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+/* ─── EVENTS ─── */
+.events-bg { background: var(--beige-dark); }
+
+.events-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 90px 40px;
+}
+
+.events-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 48px;
+}
+
+.event-card {
+  background: var(--beige-card);
+  border: 1px solid rgba(200,205,214,.5);
+  border-radius: 4px;
+  padding: 24px 26px;
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 20px;
+  align-items: center;
+  cursor: pointer;
+  transition: all .3s;
+  text-decoration: none;
+  color: inherit;
+}
+
+.event-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(90,74,58,.1);
+  border-color: var(--gold);
+}
+
+.event-date-block {
+  background: var(--charcoal);
+  border-radius: 3px;
+  padding: 12px 8px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.event-day {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  line-height: 1;
+  display: block;
+}
+
+.event-month {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.5);
+  margin-top: 2px;
+  display: block;
+}
+
+.event-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--brown);
+  margin-bottom: 5px;
+  line-height: 1.3;
+}
+
+.event-meta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.event-meta span { display: flex; align-items: center; gap: 5px; }
+
+/* ─── TESTIMONIOS ─── */
+.testimonios-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 48px;
+}
+
+.test-card {
+  background: var(--beige-card);
+  border: 1px solid var(--beige-dark);
+  border-radius: 4px;
+  padding: 28px 24px;
+  position: relative;
+  transition: all .3s;
+}
+
+.test-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(90,74,58,.08);
+}
+
+.test-quote-mark {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 4.5rem;
+  line-height: .7;
+  color: var(--gold);
+  opacity: .3;
+  margin-bottom: 10px;
+}
+
+.test-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--brown-mid);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.test-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--beige-dark);
+}
+
+.test-av {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--beige-deep), var(--silver-light));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  border: 1.5px solid var(--gold);
+  flex-shrink: 0;
+}
+
+.test-name { font-weight: 600; font-size: 12.5px; color: var(--brown); margin-bottom: 2px; }
+.test-role { font-size: 11px; color: var(--text-muted); }
+
+/* ─── NEWSLETTER ─── */
+.newsletter-wrap {
+  background: var(--charcoal);
+  padding: 80px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.newsletter-wrap::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -20%;
+  width: 700px; height: 700px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(184,168,130,.06) 0%, transparent 65%);
+}
+
+.newsletter-inner { position: relative; z-index: 2; max-width: 520px; margin: 0 auto; }
+
+.newsletter-inner .section-label { color: rgba(212,196,158,.65); display: block; text-align: center; }
+
+.newsletter-inner h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.4rem;
+  font-weight: 400;
+  color: var(--silver-light);
+  margin-bottom: 14px;
+  line-height: 1.2;
+}
+
+.newsletter-inner h2 em { font-style: italic; color: var(--gold-light); }
+
+.newsletter-inner p {
+  font-size: .88rem;
+  color: rgba(255,255,255,.45);
+  line-height: 1.7;
+  margin-bottom: 32px;
+  font-weight: 300;
+}
+
+.nl-form { display: flex; gap: 0; max-width: 420px; margin: 0 auto; }
+
+.nl-input {
+  flex: 1;
+  padding: 14px 18px;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(200,205,214,.2);
+  border-right: none;
+  color: white;
+  font-family: 'Jost', sans-serif;
+  font-size: .85rem;
+  outline: none;
+  border-radius: 2px 0 0 2px;
+  transition: background .2s;
+}
+
+.nl-input::placeholder { color: rgba(255,255,255,.3); }
+.nl-input:focus { background: rgba(255,255,255,.11); }
+
+.nl-btn {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--charcoal);
+  border: none;
+  padding: 14px 24px;
+  font-family: 'Jost', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 0 2px 2px 0;
+  transition: opacity .2s;
+}
+
+.nl-btn:hover { opacity: .85; }
+
+/* ─── IGLESIA INFO BAND ─── */
+.iglesia-band {
+  background: var(--beige-card);
+  border-top: 1px solid var(--beige-dark);
+  border-bottom: 1px solid var(--beige-dark);
+  padding: 40px;
+}
+
+.iglesia-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 60px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.iglesia-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.iglesia-icon { font-size: 1.6rem; color: var(--gold); }
+
+.iglesia-label {
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.iglesia-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--brown);
+}
+
+/* ─── FOOTER ─── */
+footer {
+  background: #1e1c1a;
+  color: rgba(255,255,255,.55);
+  padding: 64px 40px 36px;
+}
+
+.footer-top-row {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 48px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  margin-bottom: 32px;
+}
+
+.footer-brand .logo-name { color: var(--silver-light); margin-bottom: 4px; font-size: 2rem; }
+.footer-brand .logo-name span { background: linear-gradient(120deg, var(--gold), var(--silver)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.footer-brand .logo-sub { color: rgba(255,255,255,.3); margin-bottom: 16px; }
+
+.footer-brand p {
+  font-size: 12px;
+  line-height: 1.75;
+  color: rgba(255,255,255,.35);
+  margin-bottom: 20px;
+  font-weight: 300;
+}
+
+.footer-socials { display: flex; gap: 8px; }
+
+.fsoc {
+  width: 34px; height: 34px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 2px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .85rem;
+  cursor: pointer;
+  transition: all .2s;
+  color: rgba(255,255,255,.5);
+  text-decoration: none;
+}
+
+.fsoc:hover { background: var(--gold); color: var(--charcoal); border-color: var(--gold); }
+
+.footer-col h4 {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.5);
+  margin-bottom: 16px;
+}
+
+.footer-col ul { list-style: none; }
+
+.footer-col li { margin-bottom: 9px; }
+
+.footer-col li a {
+  font-size: 12.5px;
+  color: rgba(255,255,255,.35);
+  text-decoration: none;
+  transition: color .2s;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.footer-col li a:hover { color: var(--gold-light); }
+
+.footer-bottom-row {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: rgba(255,255,255,.22);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.footer-bottom-row span { font-family: 'Cormorant Garamond', serif; font-size: .9rem; font-style: italic; color: rgba(212,196,158,.3); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 1024px) {
+  .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+  .posts-grid { grid-template-columns: 1fr 1fr; }
+  .recursos-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-top-row { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  .header-inner { padding: 12px 20px; }
+  nav { display: none; }
+  .hero-content { padding: 70px 20px; }
+  .hero-art { display: none; }
+  .section { padding: 60px 20px; }
+  .posts-grid { grid-template-columns: 1fr; }
+  .testimonios-grid { grid-template-columns: 1fr; }
+  .events-grid { grid-template-columns: 1fr; }
+  .pillars-grid { grid-template-columns: 1fr 1fr; }
+  .recursos-grid { grid-template-columns: 1fr; }
+  .iglesia-inner { gap: 30px; }
+  footer { padding: 50px 20px 30px; }
+  .footer-top-row { grid-template-columns: 1fr; gap: 32px; }
+  .nl-form { flex-direction: column; }
+  .nl-input, .nl-btn { border-radius: 2px; border: 1px solid rgba(200,205,214,.2); }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAND -->
+<div class="top-band">
+  <strong>✦ Iglesia Getsemaní</strong> &nbsp;·&nbsp; Córdoba 370, Marcos Paz &nbsp;·&nbsp; Danzando para Su Gloria
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo-wrap">
+      <div class="logo-name">J<span>AN</span>AI</div>
+      <div class="logo-sub">Danza Cristiana · Reflexiones · Fe</div>
+    </a>
+    <nav>
+      <a href="#danza">Danza</a>
+      <a href="#reflexiones">Reflexiones</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#eventos">Eventos</a>
+      <a href="#testimonios">Testimonios</a>
+      <a href="#contacto" class="nav-cta">Únete</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-circle-1"></div>
+    <div class="hero-circle-2"></div>
+    <div class="hero-circle-3"></div>
+    <div class="hero-line hero-line-1"></div>
+    <div class="hero-line hero-line-2"></div>
+  </div>
+
+  <span class="hero-sparkle hs-1">✨</span>
+  <span class="hero-sparkle hs-2">🕊️</span>
+  <span class="hero-sparkle hs-3">✨</span>
+  <span class="hero-sparkle hs-4">🌿</span>
+
+  <div class="hero-art">
+    <div class="hero-art-inner">
+      <div class="hac-1"></div>
+      <div class="hac-2"></div>
+      <span class="hero-emoji-art">💃</span>
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">✦ &nbsp;Movimiento de Fe &nbsp;· &nbsp;Iglesia Getsemaní</div>
+    <h1 class="hero-title">
+      Danzo porque<br>
+      <em>Él me lo enseñó</em>
+    </h1>
+    <p class="hero-verse">"Alabad su nombre con danza; con pandero y arpa a él cantad."</p>
+    <span class="hero-ref">— Salmos 149:3</span>
+    <div class="hero-actions">
+      <a href="#danza" class="btn-primary">Explorar el Blog</a>
+      <a href="#recursos" class="btn-outline">Ver Tutoriales</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <span class="stat-num">+120</span>
+        <span class="stat-label">Artículos publicados</span>
+      </div>
+      <div>
+        <span class="stat-num">+800</span>
+        <span class="stat-label">Danzarinas en la comunidad</span>
+      </div>
+      <div>
+        <span class="stat-num">5 años</span>
+        <span class="stat-label">Inspirando con movimiento</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MOVIMIENTO DE FE — PILARES -->
+<div class="pillars-bg" id="danza">
+  <div class="pillars-inner">
+    <div class="pillars-header">
+      <div class="section-label">✦ Movimiento de Fe</div>
+      <h2 class="section-title">Los cuatro pilares<br><em>de nuestra danza</em></h2>
+      <p class="section-sub" style="color:rgba(255,255,255,.4);">Cada movimiento es una oración. Cada paso es un acto de adoración hacia Él.</p>
+    </div>
+    <div class="pillars-grid">
+      <div class="pillar-card">
+        <span class="pillar-emoji">✨</span>
+        <div class="pillar-name">Danzando para Él</div>
+        <div class="pillar-desc">La danza como lenguaje del alma. Movimientos que comunican lo que las palabras no pueden expresar.</div>
+      </div>
+      <div class="pillar-card">
+        <span class="pillar-emoji">🔥</span>
+        <div class="pillar-name">Alabanza en Movimiento</div>
+        <div class="pillar-desc">Cuerpo y espíritu unidos en adoración. La llama del Espíritu Santo se manifiesta a través de nuestro arte.</div>
+      </div>
+      <div class="pillar-card">
+        <span class="pillar-emoji">🕊️</span>
+        <div class="pillar-name">Arte que Adora</div>
+        <div class="pillar-desc">La belleza al servicio de Dios. Cada coreografía es una ofrenda, una obra sagrada creada para Su gloria.</div>
+      </div>
+      <div class="pillar-card">
+        <span class="pillar-emoji">👣</span>
+        <div class="pillar-name">Pasos de Gloria</div>
+        <div class="pillar-desc">Cada paso que damos lo damos hacia Él. Nuestro camino de fe se expresa en cada movimiento.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider-ornament"><span>✦</span></div>
+
+<!-- BLOG POSTS -->
+<section class="section" id="reflexiones">
+  <div>
+    <div class="section-label">✦ Blog & Devocionales</div>
+    <h2 class="section-title">Reflexiones para<br><em>tu camino de fe</em></h2>
+    <p class="section-sub">Mensajes de autoayuda cristiana, devocionales sobre danza y palabras que inspiran tu vida espiritual.</p>
+  </div>
+  <div class="posts-grid">
+    <!-- Featured -->
+    <a href="#" class="post-card post-card-featured">
+      <div class="post-img">
+        <div class="post-img-inner" style="background:linear-gradient(135deg,#f5efe6,#e8ddd0);">💃</div>
+        <span class="post-cat">✨ Devocional</span>
+      </div>
+      <div class="post-body">
+        <span class="post-date">15 Enero, 2025</span>
+        <div class="post-title">Cuando tu cuerpo se convierte en una ofrenda viva</div>
+        <p class="post-excerpt">La danza cristiana no es solo movimiento, es una declaración de amor. Cada vez que elevas tus brazos, estás diciendo "aquí estoy, Señor, úsame". Descubrí cómo transformar cada ensayo en un encuentro con Dios...</p>
+        <div class="post-footer">
+          <div class="post-author">
+            <div class="post-avatar">🌸</div>
+            <span class="post-author-name">Janai · Getsemaní</span>
+          </div>
+          <span class="read-more">Leer más →</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- Post 2 -->
+    <a href="#" class="post-card">
+      <div class="post-img">
+        <div class="post-img-inner" style="background:linear-gradient(135deg,#ede4d6,#ddd0c0);">🕊️</div>
+        <span class="post-cat">🙏 Autoayuda</span>
+      </div>
+      <div class="post-body">
+        <span class="post-date">8 Enero, 2025</span>
+        <div class="post-title">Sanar a través del movimiento</div>
+        <p class="post-excerpt">A veces el corazón carga heridas que solo Dios puede sanar. La danza se convierte en el vehículo de esa sanidad interior...</p>
+        <div class="post-footer">
+          <div class="post-author">
+            <div class="post-avatar">🌿</div>
+            <span class="post-author-name">Sis. María</span>
+          </div>
+          <span class="read-more">Leer →</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- Post 3 -->
+    <a href="#" class="post-card">
+      <div class="post-img">
+        <div class="post-img-inner" style="background:linear-gradient(135deg,#e8e2d8,#d6cfc5);">🔥</div>
+        <span class="post-cat">💃 Tutorial</span>
+      </div>
+      <div class="post-body">
+        <span class="post-date">2 Enero, 2025</span>
+        <div class="post-title">5 movimientos base de la danza profética</div>
+        <p class="post-excerpt">Aprende los movimientos fundamentales que dan vida a la danza profética. Cada postura tiene un significado espiritual profundo...</p>
+        <div class="post-footer">
+          <div class="post-author">
+            <div class="post-avatar">⭐</div>
+            <span class="post-author-name">Janai</span>
+          </div>
+          <span class="read-more">Leer →</span>
+        </div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- VERSE BAND -->
+<div class="verse-band">
+  <div class="verse-band-inner">
+    <span class="verse-icon">🕊️</span>
+    <p class="verse-text">
+      "Alabad a Dios en su santuario; alabadle en la magnificencia de su firmamento.
+      <strong>Alabadle con danzas;</strong> alabadle con cuerdas y flautas."
+    </p>
+    <span class="verse-ref-label">✦ Salmos 150:1,4 ✦</span>
+  </div>
+</div>
+
+<!-- RECURSOS -->
+<section class="section" id="recursos">
+  <div>
+    <div class="section-label">✦ Recursos & Herramientas</div>
+    <h2 class="section-title">Todo lo que necesitás<br><em>para danzar para Él</em></h2>
+    <p class="section-sub">Tutoriales, vestuario, música y más. Recursos pensados para que tu ministerio de danza florezca.</p>
+  </div>
+  <div class="recursos-grid">
+    <div class="recurso-card">
+      <span class="recurso-icon">💃</span>
+      <span class="recurso-tag">✦ Tutoriales</span>
+      <div class="recurso-title">Pasos y coreografías paso a paso</div>
+      <div class="recurso-desc">Guías detalladas de movimientos, desde principiantes hasta niveles avanzados. Con explicaciones espirituales de cada gesto.</div>
+    </div>
+    <div class="recurso-card">
+      <span class="recurso-icon">👗</span>
+      <span class="recurso-tag">✦ Vestuario</span>
+      <div class="recurso-title">Ideas de vestuario cristiano</div>
+      <div class="recurso-desc">Inspiración para vestirte con dignidad y gracia. Colores, telas y diseños que honran a Dios y realzan el ministerio.</div>
+    </div>
+    <div class="recurso-card">
+      <span class="recurso-icon">🎵</span>
+      <span class="recurso-tag">✦ Música</span>
+      <div class="recurso-title">Música recomendada para danzar</div>
+      <div class="recurso-desc">Curadas listas de alabanza instrumental y vocal. Canciones que elevan el espíritu y fluyen con la danza sagrada.</div>
+    </div>
+    <div class="recurso-card">
+      <span class="recurso-icon">📖</span>
+      <span class="recurso-tag">✦ Devocionales</span>
+      <div class="recurso-title">Devocionales sobre la danza</div>
+      <div class="recurso-desc">Reflexiones bíblicas que conectan la Palabra de Dios con el arte del movimiento. Para fortalecer tu vida espiritual.</div>
+    </div>
+    <div class="recurso-card">
+      <span class="recurso-icon">🙏</span>
+      <span class="recurso-tag">✦ Testimonios</span>
+      <div class="recurso-title">Historias de transformación</div>
+      <div class="recurso-desc">Hermanas que encontraron sanidad, liberación y propósito a través de la danza. Sus historias te van a inspirar.</div>
+    </div>
+    <div class="recurso-card">
+      <span class="recurso-icon">🌟</span>
+      <span class="recurso-tag">✦ Autoayuda</span>
+      <div class="recurso-title">Mensajes de fe y fortaleza</div>
+      <div class="recurso-desc">Palabras que edifican, sanan y motivan. Mensajes prácticos para enfrentar la vida con la mirada puesta en Él.</div>
+    </div>
+  </div>
+</section>
+
+<!-- IGLESIA INFO BAND -->
+<div class="iglesia-band" id="contacto">
+  <div class="iglesia-inner">
+    <div class="iglesia-item">
+      <span class="iglesia-icon">⛪</span>
+      <span class="iglesia-label">Iglesia</span>
+      <span class="iglesia-val">Getsemaní</span>
+    </div>
+    <div class="iglesia-item">
+      <span class="iglesia-icon">📍</span>
+      <span class="iglesia-label">Dirección</span>
+      <span class="iglesia-val">Córdoba 370, Marcos Paz</span>
+    </div>
+    <div class="iglesia-item">
+      <span class="iglesia-icon">📅</span>
+      <span class="iglesia-label">Ensayos</span>
+      <span class="iglesia-val">Sábados 17:00 hs</span>
+    </div>
+    <div class="iglesia-item">
+      <span class="iglesia-icon">🕊️</span>
+      <span class="iglesia-label">Culto</span>
+      <span class="iglesia-val">Domingos 10:00 hs</span>
+    </div>
+    <div class="iglesia-item">
+      <span class="iglesia-icon">📱</span>
+      <span class="iglesia-label">Contacto</span>
+      <span class="iglesia-val">WhatsApp Janai</span>
+    </div>
+  </div>
+</div>
+
+<!-- EVENTOS -->
+<div class="events-bg" id="eventos">
+  <div class="events-inner">
+    <div>
+      <div class="section-label">✦ Próximos Eventos</div>
+      <h2 class="section-title">Congresos y encuentros<br><em>de danza cristiana</em></h2>
+      <p class="section-sub">Espacios de adoración, aprendizaje y comunidad. ¡Anotate y venite a danzar juntas!</p>
+    </div>
+    <div class="events-grid">
+      <a href="#" class="event-card">
+        <div class="event-date-block">
+          <span class="event-day">18</span>
+          <span class="event-month">Feb</span>
+        </div>
+        <div>
+          <div class="event-title">Congreso Regional de Danza Profética</div>
+          <div class="event-meta">
+            <span>📍 Iglesia Getsemaní, Marcos Paz</span>
+            <span>🕐 09:00 — 18:00 hs</span>
+            <span>💃 Abierto a todas las danzarinas</span>
+          </div>
+        </div>
+      </a>
+      <a href="#" class="event-card">
+        <div class="event-date-block">
+          <span class="event-day">08</span>
+          <span class="event-month">Mar</span>
+        </div>
+        <div>
+          <div class="event-title">Taller de Vestuario Cristiano</div>
+          <div class="event-meta">
+            <span>📍 Salón de la Iglesia</span>
+            <span>🕐 15:00 — 18:00 hs</span>
+            <span>👗 Cupos limitados — ¡Inscribite ya!</span>
+          </div>
+        </div>
+      </a>
+      <a href="#" class="event-card">
+        <div class="event-date-block">
+          <span class="event-day">22</span>
+          <span class="event-month">Mar</span>
+        </div>
+        <div>
+          <div class="event-title">Noche de Alabanza y Danza</div>
+          <div class="event-meta">
+            <span>📍 Iglesia Getsemaní</span>
+            <span>🕐 20:00 hs</span>
+            <span>🔥 Adoración libre y ministerial</span>
+          </div>
+        </div>
+      </a>
+      <a href="#" class="event-card">
+        <div class="event-date-block">
+          <span class="event-day">12</span>
+          <span class="event-month">Abr</span>
+        </div>
+        <div>
+          <div class="event-title">Retiro Espiritual de Danzarinas</div>
+          <div class="event-meta">
+            <span>📍 A confirmar</span>
+            <span>🕐 Todo el día</span>
+            <span>🕊️ Meditación, danza y comunión</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIOS -->
+<section class="section" id="testimonios">
+  <div>
+    <div class="section-label">✦ Testimonios</div>
+    <h2 class="section-title">Lo que Dios hizo<br><em>a través de la danza</em></h2>
+    <p class="section-sub">Historias reales de hermanas que encontraron su propósito danzando para Él.</p>
+  </div>
+  <div class="testimonios-grid">
+    <div class="test-card">
+      <div class="test-quote-mark">"</div>
+      <p class="test-text">Cuando llegué a Getsemaní no sabía danzar, pero sí sabía que mi corazón necesitaba sanar. Hoy danzo con libertad y Dios usó cada paso para restaurar lo que estaba roto.</p>
+      <div class="test-author">
+        <div class="test-av">🌸</div>
+        <div>
+          <div class="test-name">Valentina R.</div>
+          <div class="test-role">Danzarina desde 2022 · Getsemaní</div>
+        </div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-quote-mark">"</div>
+      <p class="test-text">La danza me enseñó que el cuerpo también puede adorar. Que no hace falta ser perfecta, sino sincera. Janai cambió la forma en que me relaciono con Dios.</p>
+      <div class="test-author">
+        <div class="test-av">⭐</div>
+        <div>
+          <div class="test-name">Celeste M.</div>
+          <div class="test-role">Líder de danza · Marcos Paz</div>
+        </div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-quote-mark">"</div>
+      <p class="test-text">Encontré en este blog palabras que necesitaba leer en el momento exacto. Los devocionales de Janai son un refugio para mi alma en los días difíciles.</p>
+      <div class="test-author">
+        <div class="test-av">🕊️</div>
+        <div>
+          <div class="test-name">Micaela F.</div>
+          <div class="test-role">Seguidora del blog · Buenos Aires</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<div class="newsletter-wrap">
+  <div class="newsletter-inner">
+    <span class="section-label">✦ Comunidad</span>
+    <h2>Recibí inspiración<br><em>cada semana</em></h2>
+    <p>Suscribite y recibí devocionales, tutoriales y mensajes de fe directamente en tu correo. Para danzarinas, buscadoras y amantes de Dios.</p>
+    <div class="nl-form">
+      <input type="email" class="nl-input" placeholder="tu@email.com">
+      <button class="nl-btn" id="nl-btn">Suscribirme</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top-row">
+    <div class="footer-brand">
+      <div class="logo-name" style="font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;letter-spacing:0.18em;color:var(--silver-light);margin-bottom:4px;">J<span style="background:linear-gradient(120deg,var(--gold),var(--silver));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">AN</span>AI</div>
+      <div class="logo-sub" style="font-size:9.5px;letter-spacing:0.3em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:16px;">Danza Cristiana · Reflexiones · Fe</div>
+      <p>Un espacio de adoración, aprendizaje y comunidad para todas las que danzan para la gloria de Dios. Iglesia Getsemaní, Marcos Paz.</p>
+      <div class="footer-socials">
+        <a href="#" class="fsoc">ig</a>
+        <a href="#" class="fsoc">fb</a>
+        <a href="#" class="fsoc">yt</a>
+        <a href="#" class="fsoc">wa</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>El Blog</h4>
+      <ul>
+        <li><a href="#">✨ Devocionales</a></li>
+        <li><a href="#">🙏 Autoayuda cristiana</a></li>
+        <li><a href="#">💃 Tutoriales de danza</a></li>
+        <li><a href="#">👗 Vestuario cristiano</a></li>
+        <li><a href="#">🎵 Música recomendada</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Comunidad</h4>
+      <ul>
+        <li><a href="#">🔥 Movimiento de Fe</a></li>
+        <li><a href="#">👣 Pasos de Gloria</a></li>
+        <li><a href="#">🕊️ Arte que Adora</a></li>
+        <li><a href="#">📅 Eventos y congresos</a></li>
+        <li><a href="#">⭐ Testimonios</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Iglesia Getsemaní</h4>
+      <ul>
+        <li><a href="#">📍 Córdoba 370, Marcos Paz</a></li>
+        <li><a href="#">📅 Sábados — Ensayos 17hs</a></li>
+        <li><a href="#">🕊️ Domingos — Culto 10hs</a></li>
+        <li><a href="#">📱 Contacto WhatsApp</a></li>
+        <li><a href="#">✉️ Escribinos</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom-row">
+    <div>© 2025 Janai · Todos los derechos reservados · Iglesia Getsemaní, Marcos Paz</div>
+    <span>✦ "Alabad su nombre con danza" — Salmos 149:3 ✦</span>
+  </div>
+</footer>
+
+<script>
+  // Newsletter
+  document.getElementById('nl-btn').addEventListener('click', () => {
+    const input = document.querySelector('.nl-input');
+    if (input.value.includes('@')) {
+      input.value = '';
+      input.placeholder = '¡Bienvenida a la comunidad! 🕊️';
+      setTimeout(() => { input.placeholder = 'tu@email.com'; }, 3000);
+    }
+  });
+
+  // Scroll reveal
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.animation = 'fadeUp 0.7s ease both';
+        entry.target.style.opacity = '1';
+        revealObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.pillar-card, .post-card, .recurso-card, .event-card, .test-card').forEach(el => {
+    el.style.opacity = '0';
+    revealObs.observe(el);
+  });
+
+  // Nav highlight on scroll
+  const sections = document.querySelectorAll('section[id], div[id]');
+  const navLinks = document.querySelectorAll('nav a:not(.nav-cta)');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      if (window.scrollY >= sec.offsetTop - 120) current = sec.id;
+    });
+    navLinks.forEach(link => {
+      link.style.color = '';
+      if (link.getAttribute('href') === '#' + current) {
+        link.style.color = 'var(--brown)';
+      }
+    });
+  });
+</script>
+</body>
+</html>

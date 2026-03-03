@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clip — Historial del Portapapeles</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg:        #1a1510;
+  --bg2:       #201c16;
+  --panel:     #261f17;
+  --panel2:    #2e2720;
+  --card:      #342c22;
+  --card-h:    #3c332a;
+  --border:    rgba(255, 220, 160, 0.07);
+  --border2:   rgba(255, 220, 160, 0.13);
+  --gold:      #d4a853;
+  --gold2:     #c49440;
+  --gold-dim:  rgba(212, 168, 83, 0.15);
+  --gold-glow: rgba(212, 168, 83, 0.08);
+  --cream:     #f0e6d0;
+  --cream2:    #c8b89a;
+  --cream3:    #8a7660;
+  --cream4:    #5a4e40;
+  --red:       #e07060;
+  --green:     #7ab87a;
+  --blue:      #7aaed4;
+  --rose:      #d48070;
+  --sidebar-w: 68px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+body::before {
+  content:'';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 55% 70% at 8% 50%, rgba(212,168,83,0.055) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 40% at 92% 15%, rgba(224,112,96,0.035) 0%, transparent 55%),
+    radial-gradient(ellipse 30% 50% at 80% 90%, rgba(122,174,212,0.025) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+/* ─── WINDOW ─── */
+.window {
+  width: 940px;
+  height: 600px;
+  display: flex;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow:
+    0 40px 100px rgba(0,0,0,0.75),
+    0 0 0 1px rgba(255,220,160,0.1),
+    inset 0 1px 0 rgba(255,220,160,0.08);
+  animation: wIn .5s cubic-bezier(.22,1,.36,1);
+  position: relative;
+}
+
+@keyframes wIn {
+  from { opacity:0; transform:scale(.91) translateY(28px); }
+  to   { opacity:1; transform:scale(1)   translateY(0); }
+}
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 0;
+  gap: 4px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.sidebar::after {
+  content:'';
+  position:absolute;
+  top:0; right:0;
+  width:1px; height:100%;
+  background: linear-gradient(to bottom, transparent, rgba(212,168,83,0.2) 30%, rgba(212,168,83,0.12) 70%, transparent);
+}
+
+.logo-mark {
+  width: 36px; height: 36px;
+  background: linear-gradient(145deg, var(--gold), #b8832a);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 16px rgba(212,168,83,0.35), 0 0 0 1px rgba(255,220,160,0.15);
+  flex-shrink: 0;
+}
+
+.nav-item {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: background .15s, box-shadow .15s;
+  border: 1px solid transparent;
+  font-size: 18px;
+  color: var(--cream3);
+  flex-shrink: 0;
+}
+
+.nav-item:hover {
+  background: var(--card);
+  color: var(--cream2);
+  border-color: var(--border2);
+}
+
+.nav-item.active {
+  background: var(--gold-dim);
+  border-color: rgba(212,168,83,0.25);
+  color: var(--gold);
+  box-shadow: 0 0 16px rgba(212,168,83,0.12);
+}
+
+.nav-item .nav-dot {
+  position:absolute;
+  top: 7px; right: 7px;
+  width: 6px; height: 6px;
+  border-radius:50%;
+  background: var(--gold);
+  display:none;
+}
+
+.nav-item.has-dot .nav-dot { display:block; }
+
+.nav-tooltip {
+  position:absolute;
+  left: calc(100% + 14px);
+  background: var(--card);
+  border: 1px solid var(--border2);
+  color: var(--cream2);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 7px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  letter-spacing: .01em;
+  z-index: 100;
+}
+
+.nav-item:hover .nav-tooltip { opacity: 1; }
+
+.sidebar-spacer { flex:1; }
+
+.nav-divider {
+  width: 28px; height: 1px;
+  background: var(--border2);
+  margin: 6px 0;
+  flex-shrink:0;
+}
+
+/* ─── LIST COLUMN ─── */
+.list-col {
+  width: 300px;
+  flex-shrink: 0;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.list-top {
+  padding: 20px 16px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.list-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--cream);
+  letter-spacing: -.01em;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 0 12px;
+  gap: 8px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.search-box:focus-within {
+  border-color: var(--gold2);
+  box-shadow: 0 0 0 3px rgba(212,168,83,0.1);
+}
+
+.search-box svg { width:13px; height:13px; flex-shrink:0; }
+.search-box input {
+  flex:1; border:none; background:transparent;
+  color: var(--cream2); font-family:'Outfit',sans-serif;
+  font-size: 12.5px; outline:none; padding: 9px 0;
+}
+.search-box input::placeholder { color: var(--cream4); }
+
+.sort-row {
+  display:flex; gap:4px; margin-top:10px;
+}
+.sbtn {
+  flex:1; padding: 5px 0; border-radius:7px;
+  border: 1px solid var(--border2);
+  background:transparent; color: var(--cream4);
+  font-family:'Outfit',sans-serif; font-size:11px;
+  font-weight:500; cursor:pointer; transition: all .15s;
+  letter-spacing:.01em;
+}
+.sbtn:hover { background: var(--card); color:var(--cream3); }
+.sbtn.on { background: var(--gold-dim); border-color: rgba(212,168,83,.3); color:var(--gold); }
+
+/* Clip list */
+.clip-scroll {
+  flex:1; overflow-y:auto;
+  padding: 10px 10px;
+}
+.clip-scroll::-webkit-scrollbar { width:3px; }
+.clip-scroll::-webkit-scrollbar-track { background:transparent; }
+.clip-scroll::-webkit-scrollbar-thumb { background:var(--card-h); border-radius:2px; }
+
+.section-label {
+  font-size: 9.5px; font-weight:600; letter-spacing:.1em;
+  text-transform:uppercase; color: var(--cream4);
+  padding: 10px 6px 5px;
+}
+
+.clip-card {
+  border-radius: 11px;
+  padding: 11px 12px;
+  cursor: pointer;
+  transition: background .12s, border-color .12s;
+  position: relative;
+  border: 1px solid transparent;
+  margin-bottom: 3px;
+  animation: cIn .2s ease both;
+}
+
+@keyframes cIn {
+  from { opacity:0; transform:translateY(6px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.clip-card:hover {
+  background: var(--card);
+  border-color: var(--border2);
+}
+
+.clip-card.sel {
+  background: var(--card);
+  border-color: rgba(212,168,83,.25);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.clip-card-inner { display:flex; gap:10px; align-items:flex-start; }
+
+.clip-ico {
+  width:28px; height:28px; border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; flex-shrink:0;
+}
+
+.clip-text-block { flex:1; min-width:0; }
+
+.clip-name {
+  font-size: 12.5px; font-weight:500; color:var(--cream2);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  line-height:1.3; letter-spacing:-.01em;
+}
+.clip-name mark {
+  background: rgba(212,168,83,.2);
+  color: var(--gold);
+  border-radius:2px; padding:0 1px;
+}
+.clip-name.mono { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--green); }
+
+.clip-row2 {
+  display:flex; align-items:center; gap:5px;
+  margin-top:3px;
+}
+
+.clip-source {
+  font-size:10px; color:var(--cream4);
+  background:var(--panel2); padding:1px 6px;
+  border-radius:4px; flex-shrink:0;
+}
+
+.clip-time { font-size:10px; color:var(--cream4); }
+
+.clip-type-pill {
+  font-size:9px; font-weight:600; letter-spacing:.04em;
+  text-transform:uppercase; padding:1.5px 5px; border-radius:4px;
+}
+
+.pin-ico {
+  font-size:11px; opacity:.5; flex-shrink:0;
+  transition:opacity .15s;
+}
+.pin-ico.on { opacity:1; }
+
+/* ─── DETAIL COLUMN ─── */
+.detail-col {
+  flex:1;
+  background: var(--bg2);
+  display:flex; flex-direction:column;
+  overflow:hidden;
+}
+
+.detail-header-bar {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+  display:flex; align-items:flex-start; gap:14px;
+}
+
+.detail-big-ico {
+  width:46px; height:46px; border-radius:13px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; flex-shrink:0;
+}
+
+.detail-title {
+  font-family:'Playfair Display',serif;
+  font-size:17px; font-weight:500; color:var(--cream);
+  line-height:1.3; letter-spacing:-.01em;
+  word-break:break-word;
+}
+
+.detail-sub {
+  font-size:11px; color:var(--cream4);
+  margin-top:5px; display:flex; align-items:center; gap:6px;
+}
+
+.detail-sub span {
+  display:inline-flex; align-items:center; gap:3px;
+}
+
+/* Action strip */
+.action-strip {
+  display:flex; gap:7px; padding:13px 22px;
+  border-bottom:1px solid var(--border);
+  flex-wrap:wrap;
+}
+
+.abtn {
+  display:flex; align-items:center; gap:5px;
+  padding:7px 14px; border-radius:9px;
+  border:1px solid var(--border2); background:transparent;
+  color:var(--cream3); font-family:'Outfit',sans-serif;
+  font-size:12px; font-weight:500; cursor:pointer;
+  transition: all .15s; letter-spacing:.01em;
+}
+.abtn:hover { background:var(--card); color:var(--cream2); border-color:rgba(255,220,160,.18); }
+
+.abtn.prim {
+  background: linear-gradient(135deg, var(--gold), #b8832a);
+  border-color: transparent; color:#1a1510; font-weight:600;
+  box-shadow: 0 3px 12px rgba(212,168,83,.3);
+}
+.abtn.prim:hover { box-shadow: 0 4px 18px rgba(212,168,83,.45); }
+
+.abtn.pin-a.on { border-color:rgba(212,168,83,.35); color:var(--gold); background:var(--gold-dim); }
+.abtn.del:hover { border-color:rgba(224,112,96,.3); color:var(--red); background:rgba(224,112,96,.08); }
+
+/* Content area */
+.detail-body {
+  flex:1; overflow-y:auto; padding:18px 22px;
+}
+.detail-body::-webkit-scrollbar { width:3px; }
+.detail-body::-webkit-scrollbar-thumb { background:var(--card-h); border-radius:2px; }
+
+.content-block {
+  background: var(--panel);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 16px;
+  font-size:13px; color:var(--cream3);
+  line-height:1.8; word-break:break-word;
+  white-space:pre-wrap;
+}
+.content-block.is-code {
+  font-family:'JetBrains Mono',monospace; font-size:12px;
+  color:var(--green); background:rgba(122,184,122,.04);
+  border-color:rgba(122,184,122,.15);
+}
+.content-block.is-url { color:var(--blue); }
+
+.pattern-strip { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
+.ptag {
+  font-size:11px; font-weight:500; padding:4px 10px;
+  border-radius:20px; cursor:pointer; border:1px solid;
+  transition:opacity .15s;
+}
+.ptag:hover { opacity:.75; }
+
+.meta-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:8px; margin-top:12px;
+}
+.mcard {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:10px; padding:11px 13px;
+}
+.mcard-label {
+  font-size:9.5px; font-weight:600; letter-spacing:.09em;
+  text-transform:uppercase; color:var(--cream4); margin-bottom:4px;
+}
+.mcard-val { font-size:13px; color:var(--cream2); font-weight:500; }
+
+/* EMPTY detail */
+.detail-empty {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:8px; padding:30px;
+}
+.de-ornament {
+  width:60px; height:60px; border-radius:18px;
+  background: var(--gold-glow);
+  border:1px solid rgba(212,168,83,.15);
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px; margin-bottom:6px;
+}
+.de-t { font-family:'Playfair Display',serif; font-size:18px; color:var(--cream3); letter-spacing:-.01em; }
+.de-s { font-size:12px; color:var(--cream4); text-align:center; max-width:230px; line-height:1.6; }
+
+/* ─── STATS VIEW ─── */
+.stats-view { flex:1; overflow-y:auto; padding:22px; display:none; }
+.stats-view.show { display:block; }
+.stats-view::-webkit-scrollbar { width:3px; }
+.stats-view::-webkit-scrollbar-thumb { background:var(--card-h); border-radius:2px; }
+
+.stats-title {
+  font-family:'Playfair Display',serif; font-size:20px;
+  color:var(--cream); margin-bottom:20px; letter-spacing:-.01em;
+}
+
+.stats-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:22px; }
+.stat-card {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:12px; padding:16px 14px; text-align:center;
+}
+.stat-num { font-family:'Playfair Display',serif; font-size:30px; color:var(--cream); letter-spacing:-.02em; }
+.stat-lbl { font-size:11px; color:var(--cream4); margin-top:3px; letter-spacing:.02em; }
+
+.bar-section-title {
+  font-size:10px; font-weight:600; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--cream4); margin-bottom:12px;
+}
+.bar-row { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.bar-label { width:80px; font-size:12px; color:var(--cream3); flex-shrink:0; display:flex; align-items:center; gap:5px; }
+.bar-track { flex:1; height:5px; background:var(--card); border-radius:3px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:3px; transition:width .6s cubic-bezier(.22,1,.36,1); }
+.bar-num { width:24px; text-align:right; font-size:11px; color:var(--cream4); font-family:'JetBrains Mono',monospace; }
+
+/* ─── PRIVATE MODE ─── */
+.priv-strip {
+  position:absolute; top:0; left:0; right:0;
+  height:3px;
+  background: linear-gradient(90deg, var(--red), #c04040, var(--red));
+  background-size:200% 100%;
+  animation:privMove 2s linear infinite;
+  display:none; z-index:10;
+}
+@keyframes privMove { 0%{background-position:0% 0;} 100%{background-position:200% 0;} }
+.priv-strip.on { display:block; }
+
+/* Overlay que cubre lista + detalle sin cambiar de sección */
+.priv-overlay {
+  position:absolute;
+  /* empieza después del sidebar (68px) */
+  top:0; left:68px; right:0; bottom:0;
+  z-index:50;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  /* fondo semitransparente que desenfoca el contenido de atrás */
+  background: rgba(18,13,9,0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: privOverlayIn .25s ease;
+}
+@keyframes privOverlayIn {
+  from { opacity:0; }
+  to   { opacity:1; }
+}
+.priv-overlay.on { display:flex; }
+
+.priv-overlay-icon {
+  width:64px; height:64px;
+  border-radius:18px;
+  background: rgba(224,112,96,0.12);
+  border: 1px solid rgba(224,112,96,0.3);
+  display:flex; align-items:center; justify-content:center;
+  font-size:28px;
+  box-shadow: 0 0 40px rgba(224,112,96,0.15);
+  animation: privIconPulse 2.5s infinite;
+}
+@keyframes privIconPulse {
+  0%,100% { box-shadow: 0 0 40px rgba(224,112,96,0.15); }
+  50%     { box-shadow: 0 0 60px rgba(224,112,96,0.35); }
+}
+
+.priv-overlay-title {
+  font-family:'Playfair Display',serif;
+  font-size:20px; font-style:italic;
+  color:var(--red); letter-spacing:-.01em;
+}
+.priv-overlay-sub {
+  font-size:12px; color:var(--cream4);
+  text-align:center; max-width:260px; line-height:1.6;
+}
+.priv-overlay-btn {
+  margin-top:6px;
+  padding:9px 24px; border-radius:10px;
+  background: rgba(224,112,96,0.15);
+  border: 1px solid rgba(224,112,96,0.35);
+  color:var(--red); font-family:'Outfit',sans-serif;
+  font-size:13px; font-weight:500; cursor:pointer;
+  transition: all .18s; letter-spacing:.01em;
+}
+.priv-overlay-btn:hover {
+  background: rgba(224,112,96,0.28);
+  box-shadow: 0 4px 20px rgba(224,112,96,0.2);
+}
+
+/* ─── STATUS BAR ─── */
+.status-bar {
+  padding:7px 18px; border-top:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--bg2); flex-shrink:0;
+}
+.status-bar .left { display:flex; align-items:center; gap:8px; }
+.live-dot {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--green); animation:livePulse 2.5s infinite;
+}
+@keyframes livePulse { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+.st { font-size:10.5px; color:var(--cream4); }
+.kbd-pill {
+  font-family:'JetBrains Mono',monospace; font-size:10px;
+  color:var(--cream4); background:var(--card); border:1px solid var(--border2);
+  border-radius:5px; padding:2px 6px;
+}
+
+/* ─── TOASTS ─── */
+.toast-tray { position:fixed; bottom:20px; right:20px; display:flex; flex-direction:column; gap:7px; z-index:999; }
+.toast {
+  background:var(--card); border:1px solid var(--border2);
+  border-radius:11px; padding:10px 14px; font-size:12px;
+  color:var(--cream2); box-shadow:0 8px 32px rgba(0,0,0,.55);
+  display:flex; align-items:center; gap:9px;
+  animation:tIn .22s cubic-bezier(.34,1.3,.64,1);
+  max-width:300px; backdrop-filter:blur(8px);
+}
+@keyframes tIn { from{opacity:0;transform:translateX(16px) scale(.95);} to{opacity:1;transform:none;} }
+.toast.out { animation:tOut .2s ease forwards; }
+@keyframes tOut { to{opacity:0;transform:translateX(16px) scale(.95);} }
+
+/* ─── EDIT MODAL ─── */
+.overlay {
+  position:fixed; inset:0; background:rgba(12,10,8,.78);
+  display:none; align-items:center; justify-content:center;
+  z-index:800; backdrop-filter:blur(5px);
+}
+.overlay.open { display:flex; }
+.modal {
+  background:var(--panel); border:1px solid var(--border2);
+  border-radius:16px; padding:26px; width:420px;
+  box-shadow:0 28px 80px rgba(0,0,0,.7), 0 0 0 1px rgba(255,220,160,.06);
+  animation:mIn .24s cubic-bezier(.34,1.3,.64,1);
+}
+@keyframes mIn { from{opacity:0;transform:scale(.88);} to{opacity:1;transform:none;} }
+.modal-t {
+  font-family:'Playfair Display',serif; font-size:17px;
+  color:var(--cream); margin-bottom:14px; letter-spacing:-.01em;
+}
+.modal-ta {
+  width:100%; height:130px; resize:vertical;
+  background:var(--card); border:1px solid var(--border2);
+  border-radius:10px; color:var(--cream2); font-family:'Outfit',sans-serif;
+  font-size:13px; padding:11px 13px; outline:none; line-height:1.65;
+  transition:border-color .2s;
+}
+.modal-ta:focus { border-color:var(--gold2); box-shadow:0 0 0 3px rgba(212,168,83,.1); }
+.modal-row { display:flex; gap:8px; justify-content:flex-end; margin-top:14px; }
+.mbtn {
+  padding:8px 18px; border-radius:9px;
+  border:1px solid var(--border2); background:transparent;
+  color:var(--cream3); font-family:'Outfit',sans-serif;
+  font-size:12.5px; font-weight:500; cursor:pointer; transition:all .15s;
+}
+.mbtn:hover { background:var(--card); color:var(--cream2); }
+.mbtn.g {
+  background:linear-gradient(135deg,var(--gold),#b8832a);
+  border-color:transparent; color:#1a1510; font-weight:600;
+}
+.mbtn.g:hover { box-shadow:0 3px 14px rgba(212,168,83,.4); }
+
+/* ─── PASSWORD MODAL ─── */
+.pw-overlay {
+  position:fixed; inset:0;
+  background:rgba(10,8,5,.85);
+  display:none; align-items:center; justify-content:center;
+  z-index:900; backdrop-filter:blur(8px);
+}
+.pw-overlay.open { display:flex; }
+
+.pw-modal {
+  background:var(--panel);
+  border:1px solid var(--border2);
+  border-radius:18px; padding:32px 30px;
+  width:380px;
+  box-shadow:0 32px 80px rgba(0,0,0,.75), 0 0 0 1px rgba(255,220,160,.06);
+  animation:mIn .26s cubic-bezier(.34,1.3,.64,1);
+  display:flex; flex-direction:column; align-items:center; gap:0;
+}
+
+.pw-icon {
+  width:58px; height:58px; border-radius:16px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px; margin-bottom:18px;
+}
+.pw-icon.lock  { background:rgba(212,168,83,.12); border:1px solid rgba(212,168,83,.25); }
+.pw-icon.red   { background:rgba(224,112,96,.12); border:1px solid rgba(224,112,96,.25); }
+
+.pw-title {
+  font-family:'Playfair Display',serif;
+  font-size:19px; font-weight:500; font-style:italic;
+  color:var(--cream); letter-spacing:-.01em;
+  margin-bottom:8px; text-align:center;
+}
+.pw-sub {
+  font-size:12px; color:var(--cream4);
+  text-align:center; line-height:1.65;
+  margin-bottom:24px; max-width:280px;
+}
+
+.pw-field-wrap {
+  width:100%; position:relative; margin-bottom:10px;
+}
+.pw-input {
+  width:100%;
+  background:var(--card); border:1px solid var(--border2);
+  border-radius:10px; color:var(--cream2);
+  font-family:'JetBrains Mono',monospace; font-size:15px;
+  padding:11px 44px 11px 14px; outline:none;
+  letter-spacing:.12em;
+  transition:border-color .2s, box-shadow .2s;
+}
+.pw-input:focus {
+  border-color:var(--gold2);
+  box-shadow:0 0 0 3px rgba(212,168,83,.12);
+}
+.pw-input.error {
+  border-color:var(--red) !important;
+  box-shadow:0 0 0 3px rgba(224,112,96,.12) !important;
+  animation:shake .35s ease;
+}
+@keyframes shake {
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-7px);}
+  40%{transform:translateX(7px);}
+  60%{transform:translateX(-5px);}
+  80%{transform:translateX(5px);}
+}
+.pw-eye {
+  position:absolute; right:12px; top:50%; transform:translateY(-50%);
+  background:none; border:none; color:var(--cream4); cursor:pointer;
+  font-size:15px; padding:2px; transition:color .15s; line-height:1;
+}
+.pw-eye:hover { color:var(--cream3); }
+
+.pw-strength {
+  width:100%; margin-bottom:18px; display:none;
+}
+.pw-strength.show { display:block; }
+.pw-strength-bar {
+  height:3px; border-radius:2px; background:var(--card);
+  overflow:hidden; margin-bottom:5px;
+}
+.pw-strength-fill {
+  height:100%; border-radius:2px;
+  transition:width .3s ease, background .3s ease;
+}
+.pw-strength-label {
+  font-size:10px; font-weight:600; letter-spacing:.05em;
+  text-transform:uppercase;
+}
+
+.pw-error-msg {
+  font-size:11px; color:var(--red);
+  margin-bottom:14px; text-align:center;
+  min-height:16px;
+}
+
+.pw-dots {
+  display:flex; gap:8px; margin-bottom:20px;
+}
+.pw-dot-ind {
+  width:8px; height:8px; border-radius:50%;
+  border:1px solid var(--cream4);
+  transition:background .15s, border-color .15s;
+}
+.pw-dot-ind.filled { background:var(--gold); border-color:var(--gold); }
+
+.pw-actions { display:flex; gap:8px; width:100%; }
+.pw-btn {
+  flex:1; padding:10px; border-radius:10px;
+  font-family:'Outfit',sans-serif; font-size:13px; font-weight:500;
+  cursor:pointer; transition:all .15s;
+  border:1px solid var(--border2); background:transparent; color:var(--cream3);
+}
+.pw-btn:hover { background:var(--card); color:var(--cream2); }
+.pw-btn.primary {
+  background:linear-gradient(135deg,var(--gold),#b8832a);
+  border-color:transparent; color:#1a1510; font-weight:600;
+  box-shadow:0 3px 12px rgba(212,168,83,.3);
+}
+.pw-btn.primary:hover { box-shadow:0 4px 18px rgba(212,168,83,.45); }
+.pw-btn.danger { border-color:rgba(224,112,96,.3); color:var(--red); }
+.pw-btn.danger:hover { background:rgba(224,112,96,.1); }
+
+/* ─── THEME PANEL ─── */
+.theme-panel-overlay {
+  position:fixed; inset:0;
+  background:rgba(10,8,5,.82);
+  display:none; align-items:center; justify-content:center;
+  z-index:850; backdrop-filter:blur(8px);
+}
+.theme-panel-overlay.open { display:flex; animation:tpIn .25s ease; }
+@keyframes tpIn { from{opacity:0;} to{opacity:1;} }
+
+.theme-panel {
+  background:var(--panel);
+  border:1px solid var(--border2);
+  border-radius:18px;
+  padding:28px 26px;
+  width:520px;
+  box-shadow:0 32px 80px rgba(0,0,0,.75), 0 0 0 1px rgba(255,220,160,.06);
+  animation:mIn .28s cubic-bezier(.34,1.3,.64,1);
+}
+
+.theme-panel-title {
+  font-family:'Playfair Display',serif;
+  font-size:19px; font-style:italic;
+  color:var(--cream); letter-spacing:-.01em;
+  margin-bottom:6px;
+}
+.theme-panel-sub {
+  font-size:11.5px; color:var(--cream4);
+  margin-bottom:22px; line-height:1.5;
+}
+
+.theme-section-label {
+  font-size:9.5px; font-weight:700; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--cream4);
+  margin-bottom:12px; display:flex; align-items:center; gap:8px;
+}
+.theme-section-label::after {
+  content:''; flex:1; height:1px; background:var(--border2);
+}
+
+.theme-grid {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:10px; margin-bottom:22px;
+}
+
+.theme-card {
+  border-radius:12px; overflow:hidden;
+  cursor:pointer; border:2px solid transparent;
+  transition:all .18s; position:relative;
+}
+.theme-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,.4); }
+.theme-card.selected { border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,168,83,.2); }
+
+.theme-preview {
+  height:52px; width:100%;
+  display:flex; overflow:hidden;
+}
+.tp-sidebar { width:22%; }
+.tp-list    { width:35%; }
+.tp-detail  { width:43%; }
+
+.theme-card-label {
+  padding:6px 8px;
+  font-size:10px; font-weight:600;
+  text-align:center; letter-spacing:.02em;
+}
+
+.theme-check {
+  position:absolute; top:5px; right:5px;
+  width:16px; height:16px; border-radius:50%;
+  background:var(--gold); color:#1a1510;
+  font-size:9px; display:none;
+  align-items:center; justify-content:center;
+  font-weight:700;
+}
+.theme-card.selected .theme-check { display:flex; }
+
+.theme-panel-actions {
+  display:flex; gap:8px; justify-content:flex-end; margin-top:4px;
+}
+
+/* Toggle oscuro/claro dentro del panel */
+.theme-mode-toggle {
+  display:flex; gap:4px;
+  background:var(--card); border:1px solid var(--border2);
+  border-radius:12px; padding:4px;
+  margin-bottom:22px;
+}
+.tmt-btn {
+  flex:1; padding:8px 0; border-radius:9px;
+  border:none; background:transparent;
+  font-family:'Outfit',sans-serif; font-size:12.5px; font-weight:500;
+  cursor:pointer; transition:all .18s; color:var(--cream4);
+  display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.tmt-btn:hover { color:var(--cream3); }
+.tmt-btn.active {
+  background:var(--panel);
+  color:var(--cream2);
+  box-shadow:0 2px 8px rgba(0,0,0,.25);
+  border:1px solid var(--border2);
+}
+
+/* ─── MULTI BAR ─── */
+.multi-bar {
+  position:absolute; bottom:46px; left:50%; transform:translateX(-50%);
+  background:var(--card); border:1px solid rgba(212,168,83,.25);
+  border-radius:12px; padding:10px 18px;
+  display:none; align-items:center; gap:12px;
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+  font-size:12px; color:var(--cream3); z-index:50;
+  white-space:nowrap;
+}
+.multi-bar.vis { display:flex; animation:mbIn .2s ease; }
+@keyframes mbIn { from{opacity:0;transform:translateX(-50%) translateY(8px);} to{opacity:1;transform:translateX(-50%) translateY(0);} }
+.multi-n { color:var(--gold); font-weight:600; }
+</style>
+</head>
+<body>
+
+<div class="window" id="app">
+
+  <!-- Private mode strip (top) -->
+  <div class="priv-strip" id="privStrip"></div>
+
+  <!-- Overlay que oculta todo el contenido al activar modo privado -->
+  <div class="priv-overlay" id="privOverlay">
+    <div class="priv-overlay-icon">🕶️</div>
+    <div class="priv-overlay-title">Modo privado activo</div>
+    <div class="priv-overlay-sub">El historial está oculto y no se están guardando nuevas copias</div>
+    <button class="priv-overlay-btn" onclick="togglePrivate()">🔓 Ingresar contraseña para ver</button>
+  </div>
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <div class="sidebar">
+    <div class="logo-mark">📋</div>
+
+    <div class="nav-item active has-dot" id="nav-all" onclick="navTo('all',this)" title="">
+      ◈
+      <div class="nav-dot"></div>
+      <div class="nav-tooltip">Todo el historial</div>
+    </div>
+
+    <div class="nav-item" id="nav-text" onclick="navTo('text',this)">
+      ¶
+      <div class="nav-tooltip">Texto</div>
+    </div>
+
+    <div class="nav-item" id="nav-url" onclick="navTo('url',this)">
+      ⌁
+      <div class="nav-tooltip">Enlaces</div>
+    </div>
+
+    <div class="nav-item" id="nav-code" onclick="navTo('code',this)">
+      ⌥
+      <div class="nav-tooltip">Código</div>
+    </div>
+
+    <div class="nav-divider"></div>
+
+    <div class="nav-item" id="nav-pinned" onclick="navTo('pinned',this)">
+      ✦
+      <div class="nav-tooltip">Fijados</div>
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="nav-divider"></div>
+
+    <div class="nav-item" id="nav-stats" onclick="navTo('stats',this)">
+      ◎
+      <div class="nav-tooltip">Estadísticas</div>
+    </div>
+
+    <div class="nav-item" id="nav-private" onclick="togglePrivate()">
+      ◉
+      <div class="nav-tooltip" id="privTip">Modo privado</div>
+    </div>
+
+    <div class="nav-item" id="nav-brightness" onclick="toggleBrightness()" title="">
+      ☽
+      <div class="nav-tooltip" id="brightnessTip">Cambiar a claro</div>
+    </div>
+
+    <div class="nav-item" id="nav-theme" onclick="openThemePanel()">
+      ◐
+      <div class="nav-tooltip">Paleta de colores</div>
+    </div>
+
+  </div>
+
+  <!-- ═══ LIST COLUMN ═══ -->
+  <div class="list-col">
+    <div class="list-top">
+      <div class="list-title" id="listTitle">Historial</div>
+      <div class="search-box">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="color:var(--cream4)">
+          <circle cx="6.5" cy="6.5" r="4.5"/><path d="M11 11l3 3"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Buscar en el historial…" autocomplete="off" spellcheck="false"/>
+      </div>
+      <div class="sort-row">
+        <button class="sbtn on" id="sb-date" onclick="setSort('date',this)">↓ Fecha</button>
+        <button class="sbtn" id="sb-freq" onclick="setSort('freq',this)">★ Frecuencia</button>
+        <button class="sbtn" id="sb-type" onclick="setSort('type',this)">⊞ Tipo</button>
+      </div>
+    </div>
+    <div class="clip-scroll" id="clipScroll"></div>
+  </div>
+
+  <!-- ═══ DETAIL COLUMN ═══ -->
+  <div class="detail-col">
+
+    <!-- Empty state -->
+    <div class="detail-empty" id="detailEmpty">
+      <div class="de-ornament">📋</div>
+      <div class="de-t">Seleccioná un elemento</div>
+      <div class="de-s">Elegí cualquier elemento del historial para ver su contenido completo y acciones disponibles</div>
+    </div>
+
+    <!-- Detail content -->
+    <div id="detailFull" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div class="detail-header-bar" id="detailHdr"></div>
+      <div class="action-strip" id="actionStrip"></div>
+      <div class="detail-body" id="detailBody"></div>
+    </div>
+
+    <!-- Stats view -->
+    <div class="stats-view" id="statsView"></div>
+
+    <!-- Status bar -->
+    <div class="status-bar">
+      <div class="left">
+        <div class="live-dot" id="liveDot"></div>
+        <span class="st" id="statusTxt">Monitoreando · <span id="totalEl">0</span> elementos</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="st" id="searchMs"></span>
+        <span class="kbd-pill">Alt + V</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Multi paste bar -->
+  <div class="multi-bar" id="multiBar">
+    <span>Multi-pegar:</span>
+    <span class="multi-n" id="multiN">0</span>
+    <button class="abtn prim" onclick="execMulti()" style="padding:5px 12px;font-size:11px">Pegar en orden ▶</button>
+    <button class="abtn" onclick="clearMulti()" style="padding:5px 10px;font-size:11px">✕</button>
+  </div>
+
+</div>
+
+<!-- Edit modal -->
+<div class="overlay" id="editOverlay">
+  <div class="modal">
+    <div class="modal-t">Editar antes de pegar</div>
+    <textarea class="modal-ta" id="editTA"></textarea>
+    <div class="modal-row">
+      <button class="mbtn" onclick="closeEdit()">Cancelar</button>
+      <button class="mbtn g" onclick="doEdit()">📋 Copiar editado</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ THEME PANEL ═══ -->
+<div class="theme-panel-overlay" id="themePanelOverlay">
+  <div class="theme-panel">
+    <div class="theme-panel-title">Paleta de colores</div>
+    <div class="theme-panel-sub">Elegí entre temas oscuros y claros. El tema elegido se recuerda entre sesiones.</div>
+
+    <!-- Toggle oscuro / claro -->
+    <div class="theme-mode-toggle">
+      <button class="tmt-btn active" id="tmt-dark" onclick="setThemeMode('dark')">🌙 Oscuro</button>
+      <button class="tmt-btn"        id="tmt-light" onclick="setThemeMode('light')">☀ Claro</button>
+    </div>
+
+    <!-- Grid única que cambia según el modo -->
+    <div class="theme-grid" id="themeGrid"></div>
+
+    <div class="theme-panel-actions">
+      <button class="mbtn" onclick="closeThemePanel()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PASSWORD MODAL ═══ -->
+<div class="pw-overlay" id="pwOverlay">
+  <div class="pw-modal" id="pwModal">
+    <!-- El contenido se genera dinámicamente según el modo (crear / verificar) -->
+  </div>
+</div>
+
+<!-- Toast tray -->
+<div class="toast-tray" id="toastTray"></div>
+
+<script>
+/* ══════════ DATA ══════════ */
+const DB = [
+  { id:1,  type:'text',  content:'Recordá enviar el informe de ventas Q1 antes del viernes. Coordiná con el equipo de marketing para alinear los números.', source:'Slack', time:'Hace 2 min', ts:Date.now()-120e3, uses:8, pinned:false, patterns:[] },
+  { id:2,  type:'url',   content:'https://github.com/usuario/proyecto-alpha/pull/247', source:'Chrome', time:'Hace 5 min', ts:Date.now()-300e3, uses:3, pinned:true, patterns:['URL','GitHub'] },
+  { id:3,  type:'code',  content:'const fetchData = async (endpoint) => {\n  const res = await fetch(endpoint);\n  return res.json();\n};', source:'VS Code', time:'Hace 12 min', ts:Date.now()-720e3, uses:12, pinned:false, patterns:['JavaScript'] },
+  { id:4,  type:'text',  content:'contacto@empresa.com.ar', source:'Gmail', time:'Hace 18 min', ts:Date.now()-1080e3, uses:5, pinned:false, patterns:['Email'] },
+  { id:5,  type:'url',   content:'https://www.figma.com/file/xK9mBQ3/diseño-app-v2', source:'Chrome', time:'Hace 25 min', ts:Date.now()-1500e3, uses:2, pinned:true, patterns:['URL','Figma'] },
+  { id:6,  type:'code',  content:'SELECT u.name, COUNT(o.id) as total\nFROM users u\nJOIN orders o ON u.id = o.user_id\nGROUP BY u.name\nORDER BY total DESC\nLIMIT 10;', source:'DBeaver', time:'Hace 31 min', ts:Date.now()-1860e3, uses:4, pinned:false, patterns:['SQL'] },
+  { id:7,  type:'text',  content:'+54 11 4523-8900', source:'WhatsApp Web', time:'Hace 40 min', ts:Date.now()-2400e3, uses:1, pinned:false, patterns:['Teléfono'] },
+
+  { id:10, type:'code',  content:"import { useState, useEffect } from 'react';\n\nconst useDebounce = (value, delay) => {\n  const [dv, setDv] = useState(value);\n  useEffect(() => {\n    const h = setTimeout(() => setDv(value), delay);\n    return () => clearTimeout(h);\n  }, [value, delay]);\n  return dv;\n};", source:'VS Code', time:'Hace 2 hs', ts:Date.now()-7200e3, uses:9, pinned:false, patterns:['React Hook'] },
+  { id:11, type:'text',  content:'Contraseña WiFi: RedOficina_2026#Seg', source:'Notepad', time:'Hace 3 hs', ts:Date.now()-10800e3, uses:3, pinned:true, patterns:['⚠️ Contraseña'] },
+  { id:12, type:'url',   content:'https://docs.anthropic.com/en/api/getting-started', source:'Chrome', time:'Hace 4 hs', ts:Date.now()-14400e3, uses:7, pinned:false, patterns:['URL','Docs'] },
+  { id:13, type:'text',  content:'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', source:'Word', time:'Ayer', ts:Date.now()-86400e3, uses:1, pinned:false, patterns:[] },
+  { id:14, type:'text',  content:'Reunión de retrospectiva: jueves 14:00 hs. Preparar puntos a tratar.', source:'Calendar', time:'Ayer', ts:Date.now()-90000e3, uses:1, pinned:false, patterns:[] },
+];
+
+let pins   = new Set(DB.filter(c=>c.pinned).map(c=>c.id));
+let multi  = new Set();
+let curType = 'all';
+let curSort = 'date';
+let query   = '';
+let selId   = null;
+let priv    = false;
+let light   = false;
+let editId  = null;
+let statsOpen = false;
+
+/* ── Contraseña modo privado ── */
+let privPassword  = localStorage.getItem('clip_pw') || null;  // null = nunca creada
+let pwShowPass    = false;
+let pwShowPass2   = false;
+
+/* ══════════ TYPE STYLE ══════════ */
+function ts(type){
+  return {
+    text:  { ico:'📝', bg:'rgba(122,174,212,.15)', col:'#7aaed4' },
+    url:   { ico:'🔗', bg:'rgba(122,184,122,.15)', col:'#7ab87a' },
+    code:  { ico:'💻', bg:'rgba(212,168,83,.12)',  col:'#d4a853' },
+  }[type] || { ico:'📝', bg:'rgba(122,174,212,.15)', col:'#7aaed4' };
+}
+
+function patternColor(p){
+  return { 'Email':'#d48070','URL':'#7aaed4','Teléfono':'#7ab87a','SQL':'#d4a853',
+    'JavaScript':'#c8b89a','React Hook':'#7aaed4','GitHub':'#8a7660','Figma':'#d48070',
+    'PNG':'#d48070','PDF':'#d08070','ZIP':'#c49440','Docs':'#7ab87a',
+    '⚠️ Contraseña':'#e07060' }[p] || '#8a7660';
+}
+
+/* ══════════ FILTER ══════════ */
+function filtered(){
+  let d = [...DB];
+  if(curType==='pinned') d = d.filter(c=>pins.has(c.id));
+  else if(curType!=='all') d = d.filter(c=>c.type===curType);
+  if(query){ const q=query.toLowerCase(); d=d.filter(c=>c.content.toLowerCase().includes(q)||c.source.toLowerCase().includes(q)); }
+  if(curSort==='freq') d.sort((a,b)=>b.uses-a.uses);
+  else if(curSort==='type') d.sort((a,b)=>a.type.localeCompare(b.type));
+  else d.sort((a,b)=>b.ts-a.ts);
+  return d;
+}
+
+function hl(text,q){
+  if(!q) return text;
+  return text.replace(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`,'gi'),'<mark>$1</mark>');
+}
+
+/* ══════════ RENDER LIST ══════════ */
+function renderList(){
+  const t0 = performance.now();
+  const scr = document.getElementById('clipScroll');
+  scr.innerHTML='';
+  const data = filtered();
+  document.getElementById('totalEl').textContent = DB.length;
+
+  if(!data.length){
+    scr.innerHTML='<div style="padding:30px;text-align:center;color:var(--cream4);font-size:12px">Sin resultados</div>';
+    return;
+  }
+
+  let lastSec = null;
+  data.forEach((c, i) => {
+    // Section header
+    if(curSort==='date'){
+      const sec = c.time.includes('min')||c.time==='Ahora mismo' ? 'Recién'
+        : c.time.includes('hora') ? 'Hoy'
+        : c.time==='Ayer' ? 'Ayer' : 'Anterior';
+      if(sec!==lastSec){
+        const lbl = document.createElement('div');
+        lbl.className='section-label'; lbl.textContent=sec;
+        scr.appendChild(lbl); lastSec=sec;
+      }
+    }
+
+    const s = ts(c.type);
+    const isPinned = pins.has(c.id);
+    const isSel = c.id===selId;
+    const preview = c.content.length>62 ? c.content.slice(0,62)+'…' : c.content;
+
+    const card = document.createElement('div');
+    card.className = `clip-card${isSel?' sel':''}`;
+    card.dataset.id = c.id;
+    card.style.animationDelay = `${i*.022}s`;
+    card.innerHTML=`
+      <div class="clip-card-inner">
+        <div class="clip-ico" style="background:${s.bg}">${s.ico}</div>
+        <div class="clip-text-block">
+          <div class="clip-name${c.type==='code'?' mono':''}">${hl(preview,query)}</div>
+          <div class="clip-row2">
+            <span class="clip-source">${c.source}</span>
+            <span class="clip-time">${c.time}</span>
+            ${c.uses>5?`<span style="color:var(--gold);font-size:10px">★${c.uses}</span>`:''}
+            <span class="clip-type-pill" style="background:${s.bg};color:${s.col}">${c.type}</span>
+          </div>
+        </div>
+        <span class="pin-ico${isPinned?' on':''}">📌</span>
+      </div>`;
+
+    card.addEventListener('click', e => e.ctrlKey ? toggleMulti(c.id) : pick(c.id));
+    card.addEventListener('contextmenu', e => { e.preventDefault(); pick(c.id); });
+    scr.appendChild(card);
+  });
+
+  const ms = (performance.now()-t0).toFixed(1);
+  document.getElementById('searchMs').textContent = query ? `${ms}ms` : '';
+}
+
+/* ══════════ PICK ══════════ */
+function pick(id){
+  selId = id;
+  if(statsOpen) closeStats();
+  renderList();
+  renderDetail(DB.find(c=>c.id===id));
+}
+
+function renderDetail(c){
+  if(!c) return;
+  document.getElementById('detailEmpty').style.display='none';
+  const df = document.getElementById('detailFull');
+  df.style.display='flex';
+
+  const s = ts(c.type);
+  const isPinned = pins.has(c.id);
+
+  // Header
+  document.getElementById('detailHdr').innerHTML=`
+    <div class="detail-big-ico" style="background:${s.bg}">${s.ico}</div>
+    <div>
+      <div class="detail-title">${c.content.length>80?c.content.slice(0,80)+'…':c.content}</div>
+      <div class="detail-sub">
+        <span>📌 ${c.source}</span>
+        <span style="opacity:.4">·</span>
+        <span>${c.time}</span>
+        <span style="opacity:.4">·</span>
+        <span>Usado ${c.uses} ${c.uses===1?'vez':'veces'}</span>
+      </div>
+    </div>`;
+
+  // Actions
+  document.getElementById('actionStrip').innerHTML=`
+    <button class="abtn prim" onclick="doPaste(${c.id})">📋 Pegar ahora</button>
+    <button class="abtn" onclick="doCopy(${c.id})">⊕ Copiar</button>
+    <button class="abtn" onclick="openEdit(${c.id})">✏️ Editar</button>
+    <button class="abtn pin-a${isPinned?' on':''}" id="pinBtn${c.id}" onclick="doPin(${c.id})">${isPinned?'✦ Fijado':'✧ Fijar'}</button>
+    <button class="abtn" onclick="addMulti(${c.id})">☑ Multi</button>
+    <button class="abtn del" onclick="doDelete(${c.id})">🗑️</button>`;
+
+  // Body
+  const body = document.getElementById('detailBody');
+  body.innerHTML=`
+    <div class="content-block${c.type==='code'?' is-code':c.type==='url'?' is-url':''}">${c.content}</div>
+    ${c.patterns.length ? `<div class="pattern-strip">${c.patterns.map(p=>`<span class="ptag" style="border-color:${patternColor(p)}44;color:${patternColor(p)};background:${patternColor(p)}15" onclick="filterByPat('${p}')">${p}</span>`).join('')}</div>` : ''}
+    <div class="meta-grid">
+      <div class="mcard"><div class="mcard-label">Tipo</div><div class="mcard-val" style="color:${s.col}">${c.type.toUpperCase()}</div></div>
+      <div class="mcard"><div class="mcard-label">Longitud</div><div class="mcard-val">${c.content.length} chars</div></div>
+      <div class="mcard"><div class="mcard-label">Fuente</div><div class="mcard-val">${c.source}</div></div>
+      <div class="mcard"><div class="mcard-label">Usos</div><div class="mcard-val" style="color:var(--gold)">★ ${c.uses}</div></div>
+    </div>`;
+}
+
+/* ══════════ ACTIONS ══════════ */
+function doPaste(id){ const c=DB.find(x=>x.id===id); c.uses++; navigator.clipboard?.writeText(c.content).catch(()=>{}); toast(`📋 Copiado: "${c.content.slice(0,30)}…"`, 'ok'); renderDetail(c); }
+function doCopy(id){ const c=DB.find(x=>x.id===id); navigator.clipboard?.writeText(c.content).catch(()=>{}); toast('⊕ Copiado al portapapeles','ok'); }
+
+function doPin(id){
+  const c=DB.find(x=>x.id===id);
+  if(pins.has(id)){ pins.delete(id); c.pinned=false; toast('Elemento desfijado','info'); }
+  else { pins.add(id); c.pinned=true; toast('✦ Elemento fijado permanentemente','ok'); }
+  renderList(); renderDetail(c);
+}
+
+function doDelete(id){
+  const c=DB.find(x=>x.id===id);
+  if(!confirm(`¿Eliminar este elemento?\n"${c.content.slice(0,70)}"`)) return;
+  const i=DB.findIndex(x=>x.id===id); if(i!==-1) DB.splice(i,1);
+  pins.delete(id); selId=null;
+  document.getElementById('detailFull').style.display='none';
+  document.getElementById('detailEmpty').style.display='flex';
+  toast('🗑️ Eliminado del historial','warn');
+  renderList();
+}
+
+function openEdit(id){
+  editId=id;
+  document.getElementById('editTA').value=DB.find(x=>x.id===id).content;
+  document.getElementById('editOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('editTA').focus(),80);
+}
+function closeEdit(){ document.getElementById('editOverlay').classList.remove('open'); }
+function doEdit(){
+  const v=document.getElementById('editTA').value.trim();
+  if(!v) return;
+  navigator.clipboard?.writeText(v).catch(()=>{});
+  toast('✏️ Texto editado copiado','ok'); closeEdit();
+}
+
+/* ══════════ MULTI ══════════ */
+function toggleMulti(id){ multi.has(id)?multi.delete(id):multi.add(id); refreshMultiBar(); renderList(); }
+function addMulti(id){ multi.add(id); refreshMultiBar(); renderList(); toast(`☑ Agregado al multi-pegar (${multi.size})`, 'info'); }
+function refreshMultiBar(){
+  const bar=document.getElementById('multiBar');
+  document.getElementById('multiN').textContent=`${multi.size} seleccionados`;
+  bar.classList.toggle('vis',multi.size>0);
+}
+function execMulti(){
+  const items=DB.filter(c=>multi.has(c.id)).sort((a,b)=>a.ts-b.ts);
+  navigator.clipboard?.writeText(items.map(c=>c.content).join('\n\n—\n\n')).catch(()=>{});
+  toast(`📋 ${items.size||items.length} elementos pegados en orden`,'ok');
+  clearMulti();
+}
+function clearMulti(){ multi.clear(); refreshMultiBar(); renderList(); }
+
+/* ══════════ STATS ══════════ */
+function openStats(){
+  statsOpen=true;
+  document.getElementById('detailEmpty').style.display='none';
+  document.getElementById('detailFull').style.display='none';
+  const sv=document.getElementById('statsView');
+  sv.classList.add('show');
+  const tc=DB.length, tu=DB.reduce((a,c)=>a+c.uses,0);
+  const byType={};
+  DB.forEach(c=>byType[c.type]=(byType[c.type]||0)+1);
+  const mx=Math.max(...Object.values(byType));
+  const tcols={text:'#7aaed4',url:'#7ab87a',code:'#d4a853'};
+  sv.innerHTML=`
+    <div class="stats-title">Estadísticas de uso</div>
+    <div class="stats-cards">
+      <div class="stat-card"><div class="stat-num">${tc}</div><div class="stat-lbl">Total guardados</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--gold)">${tu}</div><div class="stat-lbl">Total pegados</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--green)">${pins.size}</div><div class="stat-lbl">Fijados</div></div>
+    </div>
+    <div class="bar-section-title">Por tipo</div>
+    ${Object.entries(byType).map(([t,n])=>`
+      <div class="bar-row">
+        <div class="bar-label">${ts(t).ico} ${t}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${n/mx*100}%;background:${tcols[t]||'#8a7660'}"></div></div>
+        <div class="bar-num">${n}</div>
+      </div>`).join('')}
+    <div class="bar-section-title" style="margin-top:20px">Más usados</div>
+    ${DB.sort((a,b)=>b.uses-a.uses).slice(0,4).map((c,i)=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">
+        <span style="font-size:15px;opacity:.6">${['🥇','🥈','🥉','④'][i]}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:12px;color:var(--cream2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.content.slice(0,52)}${c.content.length>52?'…':''}</div>
+          <div style="font-size:10px;color:var(--cream4);margin-top:2px">${c.source} · ${c.type}</div>
+        </div>
+        <span style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:12px">×${c.uses}</span>
+      </div>`).join('')}`;
+}
+
+function closeStats(){
+  statsOpen=false;
+  document.getElementById('statsView').classList.remove('show');
+  if(selId){
+    document.getElementById('detailFull').style.display='flex';
+  } else {
+    document.getElementById('detailEmpty').style.display='flex';
+  }
+}
+
+/* ══════════ NAV ══════════ */
+function navTo(type, el){
+  if(type==='stats'){ openStats(); document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); el.classList.add('active'); return; }
+  if(statsOpen) closeStats();
+  curType=type;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  const labels={all:'Historial',text:'Texto',url:'Enlaces',code:'Código',pinned:'Fijados'};
+  document.getElementById('listTitle').textContent=labels[type]||'Historial';
+  renderList();
+}
+
+/* ══════════ SORT ══════════ */
+function setSort(s, btn){
+  curSort=s;
+  document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderList();
+}
+
+/* ══════════ PRIVATE + PASSWORD ══════════ */
+
+function togglePrivate(){
+  if(priv){
+    // Ya está activo → pedir contraseña para DESACTIVAR
+    openPwVerify();
+  } else {
+    // Va a activarse
+    if(!privPassword){
+      // Primera vez → crear contraseña
+      openPwCreate();
+    } else {
+      // Ya tiene contraseña → verificar para activar
+      openPwVerify('activate');
+    }
+  }
+}
+
+/* ── Activar el modo privado (ya autenticado) ── */
+function activatePrivate(){
+  priv = true;
+  document.getElementById('privStrip').classList.add('on');
+  document.getElementById('privOverlay').classList.add('on');
+  const nav = document.getElementById('nav-private');
+  nav.style.color       = 'var(--red)';
+  nav.style.background  = 'rgba(224,112,96,0.12)';
+  nav.style.borderColor = 'rgba(224,112,96,0.3)';
+  document.getElementById('privTip').textContent = '🔴 Privado: ON';
+  document.getElementById('liveDot').style.background = 'var(--red)';
+  document.getElementById('statusTxt').innerHTML =
+    `<span style="color:var(--red)">🔴 Modo privado activo · No se guarda nada</span>`;
+  toast('🔴 Modo privado activado · Historial oculto', 'warn');
+}
+
+/* ── Desactivar el modo privado (ya autenticado) ── */
+function deactivatePrivate(){
+  priv = false;
+  document.getElementById('privStrip').classList.remove('on');
+  document.getElementById('privOverlay').classList.remove('on');
+  const nav = document.getElementById('nav-private');
+  nav.style.color       = '';
+  nav.style.background  = '';
+  nav.style.borderColor = '';
+  document.getElementById('privTip').textContent = 'Modo privado';
+  document.getElementById('liveDot').style.background = 'var(--green)';
+  document.getElementById('statusTxt').innerHTML =
+    `Monitoreando · <span id="totalEl">${DB.length}</span> elementos`;
+  toast('✅ Modo privado desactivado · Historial visible', 'ok');
+}
+
+/* ══ MODAL: CREAR CONTRASEÑA (primera vez) ══ */
+function openPwCreate(){
+  pwShowPass = false; pwShowPass2 = false;
+  document.getElementById('pwModal').innerHTML = `
+    <div class="pw-icon lock">🔐</div>
+    <div class="pw-title">Crear contraseña</div>
+    <div class="pw-sub">Es la primera vez que usás el modo privado.<br>Creá una contraseña para protegerlo.</div>
+
+    <div class="pw-field-wrap">
+      <input class="pw-input" id="pw1" type="password" placeholder="Nueva contraseña"
+             maxlength="32" oninput="onPw1Input()" onkeydown="pwKeydown(event,'create')"/>
+      <button class="pw-eye" onclick="toggleEye('pw1','eye1')" id="eye1">👁</button>
+    </div>
+
+    <div class="pw-strength" id="pwStrength">
+      <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwStrFill"></div></div>
+      <span class="pw-strength-label" id="pwStrLabel"></span>
+    </div>
+
+    <div class="pw-field-wrap">
+      <input class="pw-input" id="pw2" type="password" placeholder="Repetir contraseña"
+             maxlength="32" oninput="updateDots()" onkeydown="pwKeydown(event,'create')"/>
+      <button class="pw-eye" onclick="toggleEye('pw2','eye2')" id="eye2">👁</button>
+    </div>
+
+    <div class="pw-dots" id="pwDots"></div>
+    <div class="pw-error-msg" id="pwErr"></div>
+
+    <div class="pw-actions">
+      <button class="pw-btn" onclick="closePwModal()">Cancelar</button>
+      <button class="pw-btn primary" onclick="confirmCreate()">🔐 Crear y activar</button>
+    </div>`;
+
+  document.getElementById('pwOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('pw1')?.focus(), 120);
+}
+
+function onPw1Input(){
+  updateDots();
+  const val = document.getElementById('pw1').value;
+  const str = document.getElementById('pwStrength');
+  str.classList.toggle('show', val.length > 0);
+  if(!val.length) return;
+  const s = passwordStrength(val);
+  const fill = document.getElementById('pwStrFill');
+  const lbl  = document.getElementById('pwStrLabel');
+  const map = [
+    { w:'20%',  bg:'#e07060', txt:'Muy débil',   col:'#e07060' },
+    { w:'40%',  bg:'#f0914e', txt:'Débil',       col:'#f0914e' },
+    { w:'65%',  bg:'#f5c842', txt:'Aceptable',   col:'#f5c842' },
+    { w:'85%',  bg:'#7ab87a', txt:'Fuerte',      col:'#7ab87a' },
+    { w:'100%', bg:'#4e9ef0', txt:'Muy fuerte',  col:'#4e9ef0' },
+  ];
+  const m = map[Math.min(s, 4)];
+  fill.style.width      = m.w;
+  fill.style.background = m.bg;
+  lbl.textContent       = m.txt;
+  lbl.style.color       = m.col;
+}
+
+function passwordStrength(pw){
+  let score = 0;
+  if(pw.length >= 6)  score++;
+  if(pw.length >= 10) score++;
+  if(/[A-Z]/.test(pw)) score++;
+  if(/[0-9]/.test(pw)) score++;
+  if(/[^A-Za-z0-9]/.test(pw)) score++;
+  return Math.min(score, 4);
+}
+
+function updateDots(){
+  const pw2 = document.getElementById('pw2');
+  if(!pw2) return;
+  const val = pw2.value;
+  const container = document.getElementById('pwDots');
+  if(!container) return;
+  const max = Math.max(val.length, 1);
+  container.innerHTML = Array.from({length:Math.min(val.length,8)}, (_,i)=>
+    `<div class="pw-dot-ind filled"></div>`).join('') +
+    (val.length === 0 ? '' : '');
+}
+
+function confirmCreate(){
+  const pw1 = document.getElementById('pw1').value;
+  const pw2 = document.getElementById('pw2').value;
+  const err = document.getElementById('pwErr');
+
+  if(pw1.length < 4){
+    showPwError('La contraseña debe tener al menos 4 caracteres'); return;
+  }
+  if(pw1 !== pw2){
+    showPwError('Las contraseñas no coinciden');
+    document.getElementById('pw2').classList.add('error');
+    setTimeout(()=>document.getElementById('pw2')?.classList.remove('error'),600);
+    return;
+  }
+  // Guardar (hash simple para demo — en C# usar BCrypt)
+  privPassword = btoa(pw1);
+  localStorage.setItem('clip_pw', privPassword);
+  closePwModal();
+  activatePrivate();
+  toast('🔐 Contraseña creada · Modo privado activado', 'ok');
+}
+
+/* ══ MODAL: VERIFICAR CONTRASEÑA ══ */
+function openPwVerify(intent='deactivate'){
+  pwShowPass = false;
+  const isActivate = intent === 'activate';
+  document.getElementById('pwModal').innerHTML = `
+    <div class="pw-icon ${isActivate ? 'lock' : 'red'}">${isActivate ? '🔒' : '🔓'}</div>
+    <div class="pw-title">${isActivate ? 'Activar modo privado' : 'Desactivar modo privado'}</div>
+    <div class="pw-sub">${isActivate
+      ? 'Ingresá tu contraseña para ocultar el historial.'
+      : 'Ingresá tu contraseña para volver a ver el historial.'}</div>
+
+    <div class="pw-field-wrap" style="margin-bottom:0">
+      <input class="pw-input" id="pwVerify" type="password" placeholder="Contraseña"
+             maxlength="32" onkeydown="pwKeydown(event,'verify','${intent}')"/>
+      <button class="pw-eye" onclick="toggleEye('pwVerify','eyeV')" id="eyeV">👁</button>
+    </div>
+
+    <div class="pw-error-msg" id="pwErr"></div>
+
+    <div class="pw-actions">
+      <button class="pw-btn" onclick="closePwModal()">Cancelar</button>
+      <button class="pw-btn primary" onclick="confirmVerify('${intent}')">
+        ${isActivate ? '🔒 Activar' : '🔓 Desactivar'}
+      </button>
+    </div>
+    <div style="margin-top:14px;width:100%;text-align:center">
+      <button style="background:none;border:none;color:var(--cream4);font-size:11px;cursor:pointer;font-family:Outfit,sans-serif"
+              onclick="openPwChange()">¿Olvidaste la contraseña? Cambiarla</button>
+    </div>`;
+
+  document.getElementById('pwOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('pwVerify')?.focus(), 120);
+}
+
+function confirmVerify(intent){
+  const val = document.getElementById('pwVerify').value;
+  if(btoa(val) !== privPassword){
+    showPwError('Contraseña incorrecta');
+    const inp = document.getElementById('pwVerify');
+    inp.classList.add('error');
+    setTimeout(()=>inp?.classList.remove('error'), 600);
+    inp.value = '';
+    return;
+  }
+  closePwModal();
+  if(intent === 'activate') activatePrivate();
+  else deactivatePrivate();
+}
+
+/* ══ CAMBIAR CONTRASEÑA ══ */
+function openPwChange(){
+  pwShowPass = false; pwShowPass2 = false;
+  document.getElementById('pwModal').innerHTML = `
+    <div class="pw-icon lock">🔑</div>
+    <div class="pw-title">Cambiar contraseña</div>
+    <div class="pw-sub">Ingresá la contraseña actual y luego la nueva.</div>
+
+    <div class="pw-field-wrap">
+      <input class="pw-input" id="pwOld" type="password" placeholder="Contraseña actual"
+             maxlength="32" onkeydown="pwKeydown(event,'change')"/>
+      <button class="pw-eye" onclick="toggleEye('pwOld','eyeO')" id="eyeO">👁</button>
+    </div>
+
+    <div class="pw-field-wrap">
+      <input class="pw-input" id="pwNew1" type="password" placeholder="Nueva contraseña"
+             maxlength="32" oninput="onPw1Input()" onkeydown="pwKeydown(event,'change')"/>
+      <button class="pw-eye" onclick="toggleEye('pwNew1','eyeN')" id="eyeN">👁</button>
+    </div>
+
+    <div class="pw-strength" id="pwStrength">
+      <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwStrFill"></div></div>
+      <span class="pw-strength-label" id="pwStrLabel"></span>
+    </div>
+
+    <div class="pw-field-wrap">
+      <input class="pw-input" id="pwNew2" type="password" placeholder="Repetir nueva contraseña"
+             maxlength="32" onkeydown="pwKeydown(event,'change')"/>
+    </div>
+
+    <div class="pw-error-msg" id="pwErr"></div>
+
+    <div class="pw-actions">
+      <button class="pw-btn" onclick="closePwModal()">Cancelar</button>
+      <button class="pw-btn primary" onclick="confirmChange()">🔑 Cambiar</button>
+    </div>`;
+
+  document.getElementById('pwOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('pwOld')?.focus(), 120);
+}
+
+function confirmChange(){
+  const old  = document.getElementById('pwOld').value;
+  const new1 = document.getElementById('pwNew1').value;
+  const new2 = document.getElementById('pwNew2').value;
+
+  if(btoa(old) !== privPassword){
+    showPwError('La contraseña actual es incorrecta'); return;
+  }
+  if(new1.length < 4){
+    showPwError('La nueva contraseña debe tener al menos 4 caracteres'); return;
+  }
+  if(new1 !== new2){
+    showPwError('Las contraseñas nuevas no coinciden'); return;
+  }
+  privPassword = btoa(new1);
+  localStorage.setItem('clip_pw', privPassword);
+  closePwModal();
+  toast('🔑 Contraseña cambiada correctamente', 'ok');
+}
+
+/* ══ HELPERS ══ */
+function showPwError(msg){
+  const el = document.getElementById('pwErr');
+  if(el) el.textContent = msg;
+}
+
+function toggleEye(inputId, btnId){
+  const inp = document.getElementById(inputId);
+  const btn = document.getElementById(btnId);
+  if(!inp) return;
+  const show = inp.type === 'password';
+  inp.type  = show ? 'text' : 'password';
+  if(btn) btn.textContent = show ? '🙈' : '👁';
+}
+
+function pwKeydown(e, mode, intent=''){
+  if(e.key === 'Enter'){
+    if(mode === 'create')  confirmCreate();
+    if(mode === 'verify')  confirmVerify(intent);
+    if(mode === 'change')  confirmChange();
+  }
+  if(e.key === 'Escape') closePwModal();
+}
+
+function closePwModal(){
+  document.getElementById('pwOverlay').classList.remove('open');
+}
+
+/* ══════════ THEME PALETTE SYSTEM ══════════ */
+
+const THEMES = {
+  dark: [
+    {
+      id:'amber-dark', name:'Ámbar', mode:'dark',
+      vars:{
+        '--bg':'#1a1510','--bg2':'#201c16','--panel':'#261f17','--panel2':'#2e2720',
+        '--card':'#342c22','--card-h':'#3c332a',
+        '--border':'rgba(255,220,160,0.07)','--border2':'rgba(255,220,160,0.13)',
+        '--gold':'#d4a853','--gold2':'#c49440',
+        '--gold-dim':'rgba(212,168,83,0.15)','--gold-glow':'rgba(212,168,83,0.08)',
+        '--cream':'#f0e6d0','--cream2':'#c8b89a','--cream3':'#8a7660','--cream4':'#5a4e40',
+        '--green':'#7ab87a','--red':'#e07060','--blue':'#7aaed4','--rose':'#d48070',
+      },
+      preview:{ sidebar:'#201c16', list:'#261f17', detail:'#201c16', accent:'#d4a853', text:'#c8b89a' },
+      label:'Ámbar oscuro',
+    },
+    {
+      id:'midnight-blue', name:'Medianoche', mode:'dark',
+      vars:{
+        '--bg':'#0f1219','--bg2':'#141720','--panel':'#181d28','--panel2':'#1e2432',
+        '--card':'#232b3a','--card-h':'#2a3345',
+        '--border':'rgba(100,160,255,0.07)','--border2':'rgba(100,160,255,0.14)',
+        '--gold':'#5b9cf6','--gold2':'#4a8ae8',
+        '--gold-dim':'rgba(91,156,246,0.15)','--gold-glow':'rgba(91,156,246,0.08)',
+        '--cream':'#e4eeff','--cream2':'#94aed4','--cream3':'#5a7099','--cream4':'#374560',
+        '--green':'#5ec49a','--red':'#e07878','--blue':'#7ab4f5','--rose':'#c98080',
+      },
+      preview:{ sidebar:'#141720', list:'#181d28', detail:'#141720', accent:'#5b9cf6', text:'#94aed4' },
+      label:'Azul medianoche',
+    },
+    {
+      id:'forest-dark', name:'Bosque', mode:'dark',
+      vars:{
+        '--bg':'#111814','--bg2':'#161e18','--panel':'#1a2420','--panel2':'#1f2c26',
+        '--card':'#243028','--card-h':'#2b3a30',
+        '--border':'rgba(120,200,140,0.07)','--border2':'rgba(120,200,140,0.14)',
+        '--gold':'#68c87a','--gold2':'#55b568',
+        '--gold-dim':'rgba(104,200,122,0.15)','--gold-glow':'rgba(104,200,122,0.08)',
+        '--cream':'#ddf0e4','--cream2':'#90bea0','--cream3':'#557060','--cream4':'#364840',
+        '--green':'#68c87a','--red':'#e08070','--blue':'#7ab4d4','--rose':'#c99080',
+      },
+      preview:{ sidebar:'#161e18', list:'#1a2420', detail:'#161e18', accent:'#68c87a', text:'#90bea0' },
+      label:'Bosque oscuro',
+    },
+    {
+      id:'obsidian', name:'Obsidiana', mode:'dark',
+      vars:{
+        '--bg':'#0e0e10','--bg2':'#131316','--panel':'#18181c','--panel2':'#1e1e24',
+        '--card':'#242428','--card-h':'#2c2c32',
+        '--border':'rgba(180,160,255,0.07)','--border2':'rgba(180,160,255,0.14)',
+        '--gold':'#a688fa','--gold2':'#9070f0',
+        '--gold-dim':'rgba(166,136,250,0.15)','--gold-glow':'rgba(166,136,250,0.08)',
+        '--cream':'#ece8ff','--cream2':'#a898cc','--cream3':'#6858a0','--cream4':'#423a68',
+        '--green':'#78c8a0','--red':'#e07888','--blue':'#88b8f0','--rose':'#e090a8',
+      },
+      preview:{ sidebar:'#131316', list:'#18181c', detail:'#131316', accent:'#a688fa', text:'#a898cc' },
+      label:'Obsidiana',
+    },
+  ],
+  light: [
+    {
+      id:'cream-light', name:'Crema', mode:'light',
+      vars:{
+        '--bg':'#f5efe6','--bg2':'#ede4d8','--panel':'#e8ddd0','--panel2':'#dfd4c5',
+        '--card':'#d8cfc2','--card-h':'#cfc5b5',
+        '--border':'rgba(100,70,30,0.1)','--border2':'rgba(100,70,30,0.18)',
+        '--gold':'#a07830','--gold2':'#8a6420',
+        '--gold-dim':'rgba(160,120,48,0.15)','--gold-glow':'rgba(160,120,48,0.08)',
+        '--cream':'#2a1f10','--cream2':'#3a2d1c','--cream3':'#5a4830','--cream4':'#8a7255',
+        '--green':'#4a9060','--red':'#c05040','--blue':'#4a7aaa','--rose':'#a06050',
+      },
+      preview:{ sidebar:'#ede4d8', list:'#e8ddd0', detail:'#ede4d8', accent:'#a07830', text:'#3a2d1c' },
+      label:'Crema cálido',
+    },
+    {
+      id:'arctic-light', name:'Ártico', mode:'light',
+      vars:{
+        '--bg':'#f0f4fa','--bg2':'#e6ecf5','--panel':'#dce4f0','--panel2':'#d0daea',
+        '--card':'#c4d0e4','--card-h':'#b8c6dc',
+        '--border':'rgba(60,100,160,0.1)','--border2':'rgba(60,100,160,0.18)',
+        '--gold':'#3a70c8','--gold2':'#2a5cb0',
+        '--gold-dim':'rgba(58,112,200,0.15)','--gold-glow':'rgba(58,112,200,0.08)',
+        '--cream':'#0c1e3a','--cream2':'#1e3458','--cream3':'#3a5480','--cream4':'#6080aa',
+        '--green':'#3a9870','--red':'#c04848','--blue':'#3a70c8','--rose':'#a04868',
+      },
+      preview:{ sidebar:'#e6ecf5', list:'#dce4f0', detail:'#e6ecf5', accent:'#3a70c8', text:'#1e3458' },
+      label:'Ártico',
+    },
+    {
+      id:'rose-light', name:'Rosa', mode:'light',
+      vars:{
+        '--bg':'#faf0f2','--bg2':'#f2e6ea','--panel':'#ead8de','--panel2':'#e0ccd4',
+        '--card':'#d8c0ca','--card-h':'#ceb4c0',
+        '--border':'rgba(160,80,100,0.1)','--border2':'rgba(160,80,100,0.18)',
+        '--gold':'#b85070','--gold2':'#a04060',
+        '--gold-dim':'rgba(184,80,112,0.15)','--gold-glow':'rgba(184,80,112,0.08)',
+        '--cream':'#2a0f18','--cream2':'#3c1828','--cream3':'#6a3848','--cream4':'#9a6878',
+        '--green':'#5a9870','--red':'#c04040','--blue':'#5878b8','--rose':'#b85070',
+      },
+      preview:{ sidebar:'#f2e6ea', list:'#ead8de', detail:'#f2e6ea', accent:'#b85070', text:'#3c1828' },
+      label:'Rosa suave',
+    },
+    {
+      id:'sage-light', name:'Salvia', mode:'light',
+      vars:{
+        '--bg':'#f0f5f0','--bg2':'#e4ede4','--panel':'#d8e6d8','--panel2':'#ccdacc',
+        '--card':'#c0d0c0','--card-h':'#b4c8b4',
+        '--border':'rgba(60,120,60,0.1)','--border2':'rgba(60,120,60,0.18)',
+        '--gold':'#3a8850','--gold2':'#2e7040',
+        '--gold-dim':'rgba(58,136,80,0.15)','--gold-glow':'rgba(58,136,80,0.08)',
+        '--cream':'#0f2010','--cream2':'#1e3820','--cream3':'#3a5c3c','--cream4':'#6a8c6c',
+        '--green':'#3a8850','--red':'#c04840','--blue':'#4878a8','--rose':'#a06858',
+      },
+      preview:{ sidebar:'#e4ede4', list:'#d8e6d8', detail:'#e4ede4', accent:'#3a8850', text:'#1e3820' },
+      label:'Salvia verde',
+    },
+  ]
+};
+
+let currentThemeId  = localStorage.getItem('clip_theme')      || 'amber-dark';
+let currentPanelMode = localStorage.getItem('clip_panel_mode') || 'dark';
+
+/* Aplica el tema completo */
+function applyTheme(themeId){
+  const all   = [...THEMES.dark, ...THEMES.light];
+  const theme = all.find(t => t.id === themeId);
+  if(!theme) return;
+  currentThemeId = themeId;
+  localStorage.setItem('clip_theme', themeId);
+  Object.entries(theme.vars).forEach(([k,v]) =>
+    document.documentElement.style.setProperty(k,v));
+  // Actualizar checkmarks en tarjetas visibles
+  document.querySelectorAll('.theme-card').forEach(c =>
+    c.classList.toggle('selected', c.dataset.id === themeId));
+  toast(`🎨 Tema "${theme.label}" aplicado`, 'ok');
+  syncBrightnessBtn();
+}
+
+/* Sincroniza el ícono del botón de brillo según el tema activo */
+function syncBrightnessBtn(){
+  const isDark = THEMES.dark.some(t => t.id === currentThemeId);
+  const btn  = document.getElementById('nav-brightness');
+  const tip  = document.getElementById('brightnessTip');
+  if(!btn) return;
+  btn.childNodes[0].textContent = isDark ? '☽' : '☀';
+  tip.textContent = isDark ? 'Cambiar a claro' : 'Cambiar a oscuro';
+}
+
+/* Alterna entre el equivalente oscuro/claro del tema actual */
+function toggleBrightness(){
+  const isDark = THEMES.dark.some(t => t.id === currentThemeId);
+
+  // Mapa de equivalencias oscuro ↔ claro (por posición en el array)
+  const darkIds  = THEMES.dark.map(t => t.id);
+  const lightIds = THEMES.light.map(t => t.id);
+
+  let targetId;
+  if(isDark){
+    // Ir al claro en la misma posición
+    const idx = darkIds.indexOf(currentThemeId);
+    targetId = lightIds[idx] || lightIds[0];
+  } else {
+    // Ir al oscuro en la misma posición
+    const idx = lightIds.indexOf(currentThemeId);
+    targetId = darkIds[idx] || darkIds[0];
+  }
+  applyTheme(targetId);
+}
+
+/* Cambia la sección del panel (oscuro ↔ claro) sin cambiar el tema actual */
+function setThemeMode(mode){
+  currentPanelMode = mode;
+  localStorage.setItem('clip_panel_mode', mode);
+
+  // Toggle visual de los botones
+  document.getElementById('tmt-dark') .classList.toggle('active', mode === 'dark');
+  document.getElementById('tmt-light').classList.toggle('active', mode === 'light');
+
+  // Renderizar las paletas del modo elegido
+  renderThemeGrid(mode);
+}
+
+function renderThemeGrid(mode){
+  const grid = document.getElementById('themeGrid');
+  grid.innerHTML = THEMES[mode].map(t => `
+    <div class="theme-card ${t.id === currentThemeId ? 'selected' : ''}"
+         data-id="${t.id}" onclick="applyTheme('${t.id}')" title="${t.label}">
+      <div class="theme-preview">
+        <div class="tp-sidebar" style="background:${t.preview.sidebar}"></div>
+        <div class="tp-list"    style="background:${t.preview.list}"></div>
+        <div class="tp-detail"  style="background:${t.preview.detail};
+             display:flex;align-items:center;justify-content:center;">
+          <div style="width:55%;height:4px;border-radius:2px;
+               background:${t.preview.accent};opacity:.85"></div>
+        </div>
+      </div>
+      <div class="theme-card-label"
+           style="background:${t.preview.list};color:${t.preview.text}">
+        ${t.name}
+      </div>
+      <div class="theme-check">✓</div>
+    </div>`).join('');
+}
+
+function openThemePanel(){
+  // Detectar automáticamente si el tema actual es oscuro o claro
+  // para que el toggle empiece en la pestaña correcta
+  const allDark  = THEMES.dark.map(t=>t.id);
+  const autoMode = allDark.includes(currentThemeId) ? 'dark' : 'light';
+  currentPanelMode = autoMode;
+  localStorage.setItem('clip_panel_mode', autoMode);
+
+  document.getElementById('tmt-dark') .classList.toggle('active', autoMode === 'dark');
+  document.getElementById('tmt-light').classList.toggle('active', autoMode === 'light');
+
+  renderThemeGrid(autoMode);
+  document.getElementById('themePanelOverlay').classList.add('open');
+}
+
+function closeThemePanel(){
+  document.getElementById('themePanelOverlay').classList.remove('open');
+}
+
+// Aplicar tema guardado al inicio
+applyTheme(currentThemeId);
+syncBrightnessBtn();
+
+/* ══════════ SEARCH ══════════ */
+let st;
+document.getElementById('searchInput').addEventListener('input',e=>{
+  query=e.target.value; clearTimeout(st); st=setTimeout(renderList,80);
+});
+document.getElementById('searchInput').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ query=''; e.target.value=''; renderList(); }
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    const items=document.querySelectorAll('.clip-card');
+    if(!items.length) return;
+    const idx=Array.from(items).findIndex(el=>+el.dataset.id===selId);
+    const next=items[e.key==='ArrowDown'?Math.min(idx+1,items.length-1):Math.max(idx-1,0)];
+    if(next){ pick(+next.dataset.id); next.scrollIntoView({block:'nearest'}); }
+    e.preventDefault();
+  }
+});
+
+/* ══════════ MISC ══════════ */
+function filterByPat(p){ query=p; document.getElementById('searchInput').value=p; navTo('all',document.getElementById('nav-all')); }
+
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey&&e.key==='f'){ document.getElementById('searchInput').focus(); e.preventDefault(); }
+  if(e.altKey&&e.key==='v') toast('📋 Clip activado','ok');
+  if(e.key==='Escape'){ closeEdit(); closePwModal(); closeThemePanel(); }
+});
+
+/* ══════════ TOAST ══════════ */
+function toast(msg, type='info'){
+  const tray=document.getElementById('toastTray');
+  const el=document.createElement('div');
+  el.className='toast';
+  const c={ok:'var(--green)',warn:'var(--rose)',info:'var(--gold)'}[type]||'var(--gold)';
+  el.innerHTML=`<span style="width:6px;height:6px;border-radius:50%;background:${c};flex-shrink:0"></span>${msg}`;
+  tray.appendChild(el);
+  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(),220); },2800);
+}
+
+/* ══════════ SIMULATE CLIPBOARD ══════════ */
+const newItems=[
+  {type:'text',content:'Reunión con el cliente confirmada para el jueves a las 15:00',source:'Calendar'},
+  {type:'url', content:'https://npm.npmjs.com/package/react-query',source:'Chrome'},
+  {type:'code',content:'git commit -m "fix: corregir validación del formulario"',source:'Terminal'},
+];
+let simIdx=0;
+setInterval(()=>{
+  if(priv||Math.random()>.65) return;
+  const s=newItems[simIdx%newItems.length]; simIdx++;
+  const nc={id:DB.length+100+Math.random(),...s,time:'Ahora mismo',ts:Date.now(),uses:0,pinned:false,patterns:[]};
+  DB.unshift(nc);
+  renderList();
+  toast(`📥 ${s.source}: "${s.content.slice(0,32)}…"`,'info');
+}, 9000);
+
+/* ══════════ INIT ══════════ */
+renderList();
+setTimeout(()=>toast('✅ Clip activo · Monitoreando el portapapeles','ok'),800);
+document.getElementById('searchInput').focus();
+</script>
+</body>
+</html>
